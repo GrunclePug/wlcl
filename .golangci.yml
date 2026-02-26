@@ -1,0 +1,128 @@
+version: "2"
+
+formatters:
+  enable:
+    - golines
+    - gofumpt
+    - gci
+  settings:
+    golines:
+      max-len: 120
+      tab-len: 4
+      shorten-comments: true
+      reformat-tags: true
+      chain-split-dots: true
+    gci:
+      sections:
+        - standard
+        - default
+        - localmodule
+
+linters:
+  enable:
+    - asasalint
+    - asciicheck
+    - bidichk
+    - containedctx
+    - contextcheck
+    - copyloopvar
+    - embeddedstructfieldcheck
+    - errcheck
+    - errname
+    - errorlint
+    - exhaustive
+    - exhaustruct
+    - exptostd
+    - fatcontext
+    - funcorder
+    - gocheckcompilerdirectives
+    - gochecksumtype
+    - goconst
+    - gocritic
+    - godoclint
+    - godot
+    - gomoddirectives
+    - goprintffuncname
+    - gosec
+    - govet
+    - iface
+    - ineffassign
+    - intrange
+    - iotamixing
+    - makezero
+    - mirror
+    - misspell
+    - musttag
+    - nakedret
+    - nilerr
+    - nilnesserr
+    - nilnil
+    - noctx
+    - nolintlint
+    - perfsprint
+    - prealloc
+    - predeclared
+    - promlinter
+    - reassign
+    - recvcheck
+    - revive
+    - staticcheck
+    - testableexamples
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - whitespace
+    - wrapcheck
+  settings:
+    embeddedstructfieldcheck:
+      forbid-mutex: true
+    errcheck:
+      check-type-assertions: true
+    errorlint:
+      errorf: false
+    exhaustruct:
+      allow-empty: true
+    gosec:
+      excludes:
+        - G115 # integer overflow conversion
+        - G304 # potential file inclusion via variable
+        - G306 # expect WriteFile permissions to be 0600 or less
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      # Adapted from the default rules
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        # TODO
+        # - name: exported
+        - name: increment-decrement
+        - name: var-naming
+        - name: var-declaration
+        # TODO
+        # - name: package-comments
+        - name: range
+        - name: receiver-naming
+        - name: time-naming
+        - name: unexported-return
+        - name: indent-error-flow
+        - name: errorf
+        - name: empty-block
+        - name: superfluous-else
+        # No harm in that
+        # - name: unused-parameter
+        - name: unreachable-code
+        - name: redefines-builtin-id
+    wrapcheck:
+      ignore-package-globs:
+        - hazelnut.eclair.cafe/wlcl/raw
+

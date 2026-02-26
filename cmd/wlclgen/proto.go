@@ -1,0 +1,87 @@
+package main
+
+import "fmt"
+
+const (
+	typeInt    = "int"
+	typeUint   = "uint"
+	typeFixed  = "fixed"
+	typeArray  = "array"
+	typeString = "string"
+	typeObject = "object"
+	typeNewID  = "new_id"
+	typeFD     = "fd"
+)
+
+type Protocol struct {
+	Copyright  string       `xml:"copyright"`
+	Interfaces []*Interface `xml:"interface"`
+}
+
+type Interface struct {
+	Name        string     `xml:"name,attr"`
+	Description string     `xml:"description"`
+	Requests    []*Message `xml:"request"`
+	Events      []*Message `xml:"event"`
+	Enums       []*Enum    `xml:"enum"`
+
+	ident string
+}
+
+type Message struct {
+	Name        string `xml:"name,attr"`
+	Type        string `xml:"type,attr"`
+	Description string `xml:"description"`
+	Args        []*Arg `xml:"arg"`
+
+	ident string
+}
+
+type Arg struct {
+	Name      string `xml:"name,attr"`
+	Type      string `xml:"type,attr"`
+	Interface string `xml:"interface,attr"`
+
+	ident      string
+	ifaceIdent string
+}
+
+type Enum struct {
+	Name        string   `xml:"name,attr"`
+	Description string   `xml:"description"`
+	Entries     []*Entry `xml:"entry"`
+
+	ident string
+}
+
+type Entry struct {
+	Name        string `xml:"name,attr"`
+	Description string `xml:"description"`
+	Value       string `xml:"value,attr"`
+
+	ident string
+}
+
+func convertType(arg *Arg, useInterface bool) string {
+	switch arg.Type {
+	case typeInt:
+		return "int32"
+	case typeUint:
+		return "uint32"
+	case typeFixed:
+		return "float32"
+	case typeString:
+		return typeString
+	case typeObject, typeNewID:
+		if useInterface && arg.Interface != "" {
+			return "*" + arg.ifaceIdent
+		}
+		return "*wlcl.Object"
+	case typeArray:
+		return "[]byte"
+	case typeFD:
+		return typeInt
+	default:
+		panic(fmt.Sprintf("unknown argument type %q", arg.Type))
+	}
+}
