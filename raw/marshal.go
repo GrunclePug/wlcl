@@ -38,6 +38,11 @@ func (c *Connection) MarshalString(args []byte, v string) []byte {
 }
 
 func (c *Connection) MarshalObject(args []byte, o *Object) []byte {
+	if o == nil {
+		c.debugLogArgf("nil")
+		return binary.NativeEndian.AppendUint32(args, 0)
+	}
+
 	if o.destroyed {
 		panic("wlcl: tried to send a request with a zombie")
 	}
@@ -75,6 +80,10 @@ func (c *Connection) MarshalFD(fds []int, fd int) []int {
 }
 
 func (c *Connection) marshalString(args []byte, v string) []byte {
+	if v == "" {
+		return binary.NativeEndian.AppendUint32(args, 0)
+	}
+
 	args = binary.NativeEndian.AppendUint32(args, uint32(len(v)+1))
 	args = append(args, v...)
 	args = append(args, padding[:4-len(v)&3]...)

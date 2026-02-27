@@ -81,6 +81,11 @@ func (c *Connection) UnmarshalObject(args []byte) (*Object, []byte, error) {
 	var id uint32
 	id, args = binary.NativeEndian.Uint32(args), args[4:]
 
+	if id == 0 {
+		c.debugLogArgf("nil")
+		return nil, args, nil
+	}
+
 	o := c.getObject(id)
 	if o == nil {
 		return nil, nil, fmt.Errorf("unknown object ID %d", id)
@@ -157,11 +162,16 @@ func (c *Connection) unmarshalString(args []byte) (string, []byte, error) {
 	}
 	var size int
 	size, args = int(binary.NativeEndian.Uint32(args)), args[4:]
-	aligned := size + (-size)&3
-	if len(args) < aligned {
-		return "", nil, errTooShort
+
+	var v string
+	if size > 0 {
+		aligned := size + (-size)&3
+		if len(args) < aligned {
+			return "", nil, errTooShort
+		}
+		v = string(args[:size-1]) // Drop null terminator
+		args = args[aligned:]
 	}
 
-	v := string(args[:size-1]) // Drop null terminator
-	return v, args[aligned:], nil
+	return v, args, nil
 }
