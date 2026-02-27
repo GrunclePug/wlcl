@@ -102,6 +102,8 @@ func (c *Connection) createObject(iface *Interface, version uint32) *Object {
 }
 
 func (c *Connection) insertServerObject(id uint32, iface *Interface, version uint32) *Object {
+	idx := id - serverIDStart
+
 	obj := &Object{
 		conn:      c,
 		id:        id,
@@ -111,6 +113,15 @@ func (c *Connection) insertServerObject(id uint32, iface *Interface, version uin
 		userMu:    sync.RWMutex{},
 		destroyed: false,
 	}
-	c.serverObjects[id-serverIDStart] = obj
+
+	switch {
+	case int(idx) < len(c.serverObjects):
+		c.serverObjects[id-serverIDStart] = obj
+	case int(idx) == len(c.serverObjects):
+		c.serverObjects = append(c.serverObjects, obj)
+	default:
+		panic("server sent a bad object ID?")
+	}
+
 	return obj
 }
