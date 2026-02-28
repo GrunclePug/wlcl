@@ -6,17 +6,15 @@ import (
 	"log"
 
 	"hazelnut.eclair.cafe/wlcl"
+	"hazelnut.eclair.cafe/wlcl/examples/simple/proto"
 )
 
-//go:generate go tool wlclgen -out gen.go *.xml
-
-type registryData struct{}
+type registryData struct {
+	proto.WlRegistryStub
+}
 
 func (r registryData) HandleGlobal(ctx context.Context, name uint32, iface string, version uint32) {
 	fmt.Printf("name %d: %s, version %d\n", name, iface, version)
-}
-
-func (r registryData) HandleGlobalRemove(ctx context.Context, name uint32) {
 }
 
 func run(ctx context.Context) (err error) {
@@ -30,7 +28,7 @@ func run(ctx context.Context) (err error) {
 		}
 	}()
 
-	display := As[WlDisplay](conn.Init(Interfaces))
+	display := proto.As[proto.WlDisplay](conn.Init(proto.Interfaces))
 
 	registry := display.GetRegistry()
 	registry.SetUserData(&registryData{})

@@ -85,6 +85,8 @@ linters:
       errorf: false
     exhaustruct:
       allow-empty: true
+      exclude:
+        - '.*Data'
     gosec:
       excludes:
         - G115 # integer overflow conversion

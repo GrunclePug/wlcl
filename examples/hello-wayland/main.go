@@ -8,21 +8,20 @@ import (
 	"math"
 
 	"hazelnut.eclair.cafe/wlcl"
+	"hazelnut.eclair.cafe/wlcl/examples/hello-wayland/proto"
 )
 
-//go:generate go tool wlclgen -out gen.go *.xml
-
 type Client struct {
-	Registry                 WlRegistry
-	Compositor               WlCompositor
-	XdgWmBase                XdgWmBase
-	Viewporter               WpViewporter
-	SinglePixelBufferManager WpSinglePixelBufferManagerV1
+	Registry                 proto.WlRegistry
+	Compositor               proto.WlCompositor
+	XdgWmBase                proto.XdgWmBase
+	Viewporter               proto.WpViewporter
+	SinglePixelBufferManager proto.WpSinglePixelBufferManagerV1
 
-	Surface     WlSurface
-	Viewport    WpViewport
-	XdgSurface  XdgSurface
-	XdgToplevel XdgToplevel
+	Surface     proto.WlSurface
+	Viewport    proto.WpViewport
+	XdgSurface  proto.XdgSurface
+	XdgToplevel proto.XdgToplevel
 
 	Configured bool
 	Closed     bool
@@ -30,29 +29,30 @@ type Client struct {
 	NextWidth, NextHeight int32
 }
 
-type ClientRegistryData Client
+type ClientRegistryData struct {
+	*Client
+	proto.WlRegistryStub
+}
 
-func (c *ClientRegistryData) HandleGlobal(ctx context.Context, name uint32, iface string, version uint32) {
+func (c ClientRegistryData) HandleGlobal(ctx context.Context, name uint32, iface string, version uint32) {
 	switch iface {
 	case "wl_compositor":
-		c.Compositor = As[WlCompositor](c.Registry.Bind(name, iface, 1))
+		c.Compositor = proto.As[proto.WlCompositor](c.Registry.Bind(name, iface, 1))
 	case "xdg_wm_base":
-		c.XdgWmBase = As[XdgWmBase](c.Registry.Bind(name, iface, 1))
+		c.XdgWmBase = proto.As[proto.XdgWmBase](c.Registry.Bind(name, iface, 1))
 	case "wp_viewporter":
-		c.Viewporter = As[WpViewporter](c.Registry.Bind(name, iface, 1))
+		c.Viewporter = proto.As[proto.WpViewporter](c.Registry.Bind(name, iface, 1))
 	case "wp_single_pixel_buffer_manager_v1":
-		c.SinglePixelBufferManager = As[WpSinglePixelBufferManagerV1](c.Registry.Bind(name, iface, 1))
+		c.SinglePixelBufferManager = proto.As[proto.WpSinglePixelBufferManagerV1](c.Registry.Bind(name, iface, 1))
 	}
 }
 
-func (c *ClientRegistryData) HandleGlobalRemove(ctx context.Context, name uint32) {
+type ClientXdgSurfaceData struct {
+	*Client
+	proto.XdgSurfaceStub
 }
 
-var _ WlRegistryData = &ClientRegistryData{}
-
-type ClientXdgSurfaceData Client
-
-func (c *ClientXdgSurfaceData) HandleConfigure(ctx context.Context, serial uint32) {
+func (c ClientXdgSurfaceData) HandleConfigure(ctx context.Context, serial uint32) {
 	c.XdgSurface.AckConfigure(serial)
 
 	if !c.Configured {
@@ -67,15 +67,16 @@ func (c *ClientXdgSurfaceData) HandleConfigure(ctx context.Context, serial uint3
 	c.Surface.Commit()
 }
 
-var _ XdgSurfaceData = &ClientXdgSurfaceData{}
+type ClientXdgToplevelData struct {
+	*Client
+	proto.XdgToplevelStub
+}
 
-type ClientXdgToplevelData Client
-
-func (c *ClientXdgToplevelData) HandleClose(ctx context.Context) {
+func (c ClientXdgToplevelData) HandleClose(ctx context.Context) {
 	c.Closed = true
 }
 
-func (c *ClientXdgToplevelData) HandleConfigure(ctx context.Context, width int32, height int32, states []byte) {
+func (c ClientXdgToplevelData) HandleConfigure(ctx context.Context, width int32, height int32, states []byte) {
 	if width != 0 {
 		c.NextWidth = width
 	}
@@ -83,14 +84,6 @@ func (c *ClientXdgToplevelData) HandleConfigure(ctx context.Context, width int32
 		c.NextHeight = height
 	}
 }
-
-func (c *ClientXdgToplevelData) HandleConfigureBounds(ctx context.Context, width int32, height int32) {
-}
-
-func (c *ClientXdgToplevelData) HandleWmCapabilities(ctx context.Context, capabilities []byte) {
-}
-
-var _ XdgToplevelData = &ClientXdgToplevelData{}
 
 func run(ctx context.Context) error {
 	conn, err := wlcl.Connect(ctx, "")
@@ -103,25 +96,13 @@ func run(ctx context.Context) error {
 		}
 	}()
 
-	client := &Client{
-		Registry:                 WlRegistry{},
-		Compositor:               WlCompositor{},
-		XdgWmBase:                XdgWmBase{},
-		Viewporter:               WpViewporter{},
-		SinglePixelBufferManager: WpSinglePixelBufferManagerV1{},
-		Surface:                  WlSurface{},
-		Viewport:                 WpViewport{},
-		XdgSurface:               XdgSurface{},
-		XdgToplevel:              XdgToplevel{},
-		Configured:               false,
-		Closed:                   false,
-		NextWidth:                600,
-		NextHeight:               400,
-	}
+	client := &Client{}
+	client.NextWidth, client.NextHeight = 600, 400
 
-	display := As[WlDisplay](conn.Init(Interfaces))
+	display := proto.As[proto.WlDisplay](conn.Init(proto.Interfaces))
+
 	client.Registry = display.GetRegistry()
-	client.Registry.SetUserData((*ClientRegistryData)(client))
+	client.Registry.SetUserData(ClientRegistryData{Client: client})
 
 	if err := wlcl.Roundtrip(ctx, display); err != nil {
 		return fmt.Errorf("roundtrip: %v", err)
@@ -136,9 +117,9 @@ func run(ctx context.Context) error {
 	client.Viewport = client.Viewporter.GetViewport(client.Surface)
 
 	client.XdgSurface = client.XdgWmBase.GetXdgSurface(client.Surface)
-	client.XdgSurface.SetUserData((*ClientXdgSurfaceData)(client))
+	client.XdgSurface.SetUserData(ClientXdgSurfaceData{Client: client})
 	client.XdgToplevel = client.XdgSurface.GetToplevel()
-	client.XdgToplevel.SetUserData((*ClientXdgToplevelData)(client))
+	client.XdgToplevel.SetUserData(ClientXdgToplevelData{Client: client})
 
 	client.XdgToplevel.SetTitle("Hello, world!")
 	client.Surface.Commit()
