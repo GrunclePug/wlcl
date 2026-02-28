@@ -50,12 +50,16 @@ type WlDisplay struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlDisplay) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlDisplay) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlDisplay) UserData() WlDisplayData { return o.raw.UserData().(WlDisplayData) }
 
+// SetUserData sets the user data.
 func (o WlDisplay) SetUserData(v WlDisplayData) { o.raw.SetUserData(v) }
 
 // The sync request asks the server to emit the 'done' event
@@ -230,12 +234,16 @@ type WlRegistry struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlRegistry) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlRegistry) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlRegistry) UserData() WlRegistryData { return o.raw.UserData().(WlRegistryData) }
 
+// SetUserData sets the user data.
 func (o WlRegistry) SetUserData(v WlRegistryData) { o.raw.SetUserData(v) }
 
 // Binds a new, client-created object to the server using the
@@ -361,12 +369,16 @@ type WlCallback struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlCallback) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlCallback) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlCallback) UserData() WlCallbackData { return o.raw.UserData().(WlCallbackData) }
 
+// SetUserData sets the user data.
 func (o WlCallback) SetUserData(v WlCallbackData) { o.raw.SetUserData(v) }
 
 type WlCallbackData interface {
@@ -428,12 +440,16 @@ type WlCompositor struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlCompositor) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlCompositor) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlCompositor) UserData() WlCompositorData { return o.raw.UserData().(WlCompositorData) }
 
+// SetUserData sets the user data.
 func (o WlCompositor) SetUserData(v WlCompositorData) { o.raw.SetUserData(v) }
 
 // Ask the compositor to create a new surface.
@@ -494,12 +510,16 @@ type WlShmPool struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlShmPool) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlShmPool) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlShmPool) UserData() WlShmPoolData { return o.raw.UserData().(WlShmPoolData) }
 
+// SetUserData sets the user data.
 func (o WlShmPool) SetUserData(v WlShmPoolData) { o.raw.SetUserData(v) }
 
 // Create a wl_buffer object from the pool.
@@ -599,12 +619,16 @@ type WlShm struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlShm) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlShm) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlShm) UserData() WlShmData { return o.raw.UserData().(WlShmData) }
 
+// SetUserData sets the user data.
 func (o WlShm) SetUserData(v WlShmData) { o.raw.SetUserData(v) }
 
 // Create a new wl_shm_pool object.
@@ -875,12 +899,16 @@ type WlBuffer struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlBuffer) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlBuffer) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlBuffer) UserData() WlBufferData { return o.raw.UserData().(WlBufferData) }
 
+// SetUserData sets the user data.
 func (o WlBuffer) SetUserData(v WlBufferData) { o.raw.SetUserData(v) }
 
 // Destroy a buffer. If and how you need to release the backing
@@ -963,12 +991,16 @@ type WlDataOffer struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlDataOffer) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlDataOffer) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlDataOffer) UserData() WlDataOfferData { return o.raw.UserData().(WlDataOfferData) }
 
+// SetUserData sets the user data.
 func (o WlDataOffer) SetUserData(v WlDataOfferData) { o.raw.SetUserData(v) }
 
 // Indicate that the client can accept the given mime type, or
@@ -1256,12 +1288,16 @@ type WlDataSource struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlDataSource) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlDataSource) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlDataSource) UserData() WlDataSourceData { return o.raw.UserData().(WlDataSourceData) }
 
+// SetUserData sets the user data.
 func (o WlDataSource) SetUserData(v WlDataSourceData) { o.raw.SetUserData(v) }
 
 // This request adds a mime type to the set of mime types
@@ -1561,12 +1597,16 @@ type WlDataDevice struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlDataDevice) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlDataDevice) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlDataDevice) UserData() WlDataDeviceData { return o.raw.UserData().(WlDataDeviceData) }
 
+// SetUserData sets the user data.
 func (o WlDataDevice) SetUserData(v WlDataDeviceData) { o.raw.SetUserData(v) }
 
 // This request asks the compositor to start a drag-and-drop
@@ -1899,14 +1939,18 @@ type WlDataDeviceManager struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlDataDeviceManager) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlDataDeviceManager) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlDataDeviceManager) UserData() WlDataDeviceManagerData {
 	return o.raw.UserData().(WlDataDeviceManagerData)
 }
 
+// SetUserData sets the user data.
 func (o WlDataDeviceManager) SetUserData(v WlDataDeviceManagerData) { o.raw.SetUserData(v) }
 
 // Create a new data source.
@@ -2000,12 +2044,16 @@ type WlShell struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlShell) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlShell) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlShell) UserData() WlShellData { return o.raw.UserData().(WlShellData) }
 
+// SetUserData sets the user data.
 func (o WlShell) SetUserData(v WlShellData) { o.raw.SetUserData(v) }
 
 // Create a shell surface for an existing surface. This gives
@@ -2067,12 +2115,16 @@ type WlShellSurface struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlShellSurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlShellSurface) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlShellSurface) UserData() WlShellSurfaceData { return o.raw.UserData().(WlShellSurfaceData) }
 
+// SetUserData sets the user data.
 func (o WlShellSurface) SetUserData(v WlShellSurfaceData) { o.raw.SetUserData(v) }
 
 // A client must respond to a ping event with a pong request or
@@ -2497,12 +2549,16 @@ type WlSurface struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlSurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlSurface) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlSurface) UserData() WlSurfaceData { return o.raw.UserData().(WlSurfaceData) }
 
+// SetUserData sets the user data.
 func (o WlSurface) SetUserData(v WlSurfaceData) { o.raw.SetUserData(v) }
 
 // Deletes the surface and invalidates its object ID.
@@ -3116,12 +3172,16 @@ type WlSeat struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlSeat) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlSeat) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlSeat) UserData() WlSeatData { return o.raw.UserData().(WlSeatData) }
 
+// SetUserData sets the user data.
 func (o WlSeat) SetUserData(v WlSeatData) { o.raw.SetUserData(v) }
 
 // The ID provided will be initialized to the wl_pointer interface
@@ -3334,12 +3394,16 @@ type WlPointer struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlPointer) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlPointer) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlPointer) UserData() WlPointerData { return o.raw.UserData().(WlPointerData) }
 
+// SetUserData sets the user data.
 func (o WlPointer) SetUserData(v WlPointerData) { o.raw.SetUserData(v) }
 
 // Set the pointer surface, i.e., the surface that contains the
@@ -4045,12 +4109,16 @@ type WlKeyboard struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlKeyboard) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlKeyboard) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlKeyboard) UserData() WlKeyboardData { return o.raw.UserData().(WlKeyboardData) }
 
+// SetUserData sets the user data.
 func (o WlKeyboard) SetUserData(v WlKeyboardData) { o.raw.SetUserData(v) }
 
 func (o WlKeyboard) Release() {
@@ -4412,12 +4480,16 @@ type WlTouch struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlTouch) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlTouch) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlTouch) UserData() WlTouchData { return o.raw.UserData().(WlTouchData) }
 
+// SetUserData sets the user data.
 func (o WlTouch) SetUserData(v WlTouchData) { o.raw.SetUserData(v) }
 
 func (o WlTouch) Release() {
@@ -4763,12 +4835,16 @@ type WlOutput struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlOutput) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlOutput) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlOutput) UserData() WlOutputData { return o.raw.UserData().(WlOutputData) }
 
+// SetUserData sets the user data.
 func (o WlOutput) SetUserData(v WlOutputData) { o.raw.SetUserData(v) }
 
 // Using this request a client can tell the server that it is not going to
@@ -5167,12 +5243,16 @@ type WlRegion struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlRegion) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlRegion) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlRegion) UserData() WlRegionData { return o.raw.UserData().(WlRegionData) }
 
+// SetUserData sets the user data.
 func (o WlRegion) SetUserData(v WlRegionData) { o.raw.SetUserData(v) }
 
 // Destroy the region.  This will invalidate the object ID.
@@ -5259,14 +5339,18 @@ type WlSubcompositor struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlSubcompositor) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlSubcompositor) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlSubcompositor) UserData() WlSubcompositorData {
 	return o.raw.UserData().(WlSubcompositorData)
 }
 
+// SetUserData sets the user data.
 func (o WlSubcompositor) SetUserData(v WlSubcompositorData) { o.raw.SetUserData(v) }
 
 // Informs the server that the client will not be using this
@@ -5392,12 +5476,16 @@ type WlSubsurface struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlSubsurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlSubsurface) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlSubsurface) UserData() WlSubsurfaceData { return o.raw.UserData().(WlSubsurfaceData) }
 
+// SetUserData sets the user data.
 func (o WlSubsurface) SetUserData(v WlSubsurfaceData) { o.raw.SetUserData(v) }
 
 // The sub-surface interface is removed from the wl_surface object
@@ -5527,12 +5615,16 @@ type WlFixes struct {
 	raw *raw.Object
 }
 
+// Conn returns the underlying connection.
 func (o WlFixes) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
+// IsSet returns true if the object is valid.
 func (o WlFixes) IsSet() bool { return o.raw != nil }
 
+// UserData returns the user data.
 func (o WlFixes) UserData() WlFixesData { return o.raw.UserData().(WlFixesData) }
 
+// SetUserData sets the user data.
 func (o WlFixes) SetUserData(v WlFixesData) { o.raw.SetUserData(v) }
 
 func (o WlFixes) Destroy() {

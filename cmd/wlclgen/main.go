@@ -322,15 +322,20 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 		writeLnf(w, `type %s struct { _ raw.Marker[%s]; raw *raw.Object }`, iface.ident, iface.ident)
 		writeLnf(w, ``)
 
+		writeLnf(w, `// Conn returns the underlying connection.`)
 		writeLnf(w, `func (o %s) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }`, iface.ident)
 		writeLnf(w, ``)
 
+		writeLnf(w, `// IsSet returns true if the object is valid (non-zero).`)
 		writeLnf(w, `func (o %s) IsSet() bool { return o.raw != nil }`, iface.ident)
 		writeLnf(w, ``)
 
+		writeLnf(w, `// UserData returns the object's user data.`)
 		writeLnf(w, `func (o %s) UserData() %sData { return o.raw.UserData().(%sData) }`,
 			iface.ident, iface.ident, iface.ident)
 		writeLnf(w, ``)
+
+		writeLnf(w, `// SetUserData sets the object's user data.`)
 		writeLnf(w, `func (o %s) SetUserData(v %sData) { o.raw.SetUserData(v) }`, iface.ident, iface.ident)
 		writeLnf(w, ``)
 
