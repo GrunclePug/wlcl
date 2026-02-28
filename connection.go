@@ -69,6 +69,8 @@ func Connect(ctx context.Context, name string) (*Connection, error) {
 func ConnectToFD(fd int) (*Connection, error) {
 	file := os.NewFile(uintptr(fd), waylandSocketEnv)
 	netConn, err := net.FileConn(file)
+	_ = file.Close()
+
 	if err != nil {
 		return nil, fmt.Errorf("net.FileConn: %w", err)
 	}
@@ -79,8 +81,10 @@ func ConnectToFD(fd int) (*Connection, error) {
 func newConnection(netConn net.Conn) (*Connection, error) {
 	raw, err := raw.NewConnection(netConn)
 	if err != nil {
+		_ = netConn.Close()
 		return nil, err
 	}
+
 	return (*Connection)(raw), nil
 }
 

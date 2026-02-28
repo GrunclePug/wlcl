@@ -11,6 +11,6 @@ type NullString = raw.NullString
 func NewNullString(v string) NullString {
 	return NullString{
 		String: v,
-		Valid: true,
+		Valid:  true,
 	}
 }
