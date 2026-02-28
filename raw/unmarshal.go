@@ -58,9 +58,9 @@ func (c *Connection) UnmarshalArray(args []byte) ([]byte, []byte, error) {
 	}
 
 	v := args[:size]
-	c.debugLogArgf("%v", v)
+	c.debugLogArgf("array%v", v)
 
-	return args[:size], args[aligned:], nil
+	return v, args[aligned:], nil
 }
 
 func (c *Connection) UnmarshalString(args []byte) (string, []byte, error) {

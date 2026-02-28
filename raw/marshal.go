@@ -24,7 +24,7 @@ func (c *Connection) MarshalFixed(args []byte, v float32) []byte {
 }
 
 func (c *Connection) MarshalArray(args []byte, v []byte) []byte {
-	c.debugLogArgf("%v", v)
+	c.debugLogArgf("array%v", v)
 
 	args = binary.NativeEndian.AppendUint32(args, uint32(len(v)))
 	args = append(args, v...)
