@@ -98,13 +98,15 @@ func (c *Connection) Dispatch(ctx context.Context) error {
 	case <-ctx.Done():
 		//nolint:wrapcheck // It's fine
 		return ctx.Err()
-	case fn := <-c.dispatchFuncs:
-		defer func() {
-			c.dispatchSemaphore <- struct{}{}
-		}()
+	case fn, ok := <-c.dispatchFuncs:
+		if ok {
+			defer func() {
+				c.dispatchSemaphore <- struct{}{}
+			}()
 
-		if fn != nil {
-			fn(ctx)
+			if fn != nil {
+				fn(ctx)
+			}
 		}
 		return c.Err()
 	}
