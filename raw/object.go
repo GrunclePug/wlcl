@@ -1,6 +1,7 @@
 package raw
 
 import (
+	"slices"
 	"sync"
 )
 
@@ -82,17 +83,11 @@ func (c *Connection) createObject(iface *Interface, version uint32) *Object {
 		userMu:    sync.RWMutex{},
 		destroyed: false,
 	}
-	idx := -1
 
-	for i, o := range c.clientObjects {
-		if o == nil {
-			c.clientObjects[i] = obj
-			idx = i
-			break
-		}
-	}
-
-	if idx == -1 {
+	idx := slices.Index(c.clientObjects, nil)
+	if idx != -1 {
+		c.clientObjects[idx] = obj
+	} else {
 		idx = len(c.clientObjects)
 		c.clientObjects = append(c.clientObjects, obj)
 	}
