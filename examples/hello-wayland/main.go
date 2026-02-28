@@ -99,7 +99,7 @@ func run(ctx context.Context) error {
 	}
 	defer func() {
 		if cerr := conn.Close(); cerr != nil && err == nil {
-			err = cerr
+			err = fmt.Errorf("close: %v", err)
 		}
 	}()
 

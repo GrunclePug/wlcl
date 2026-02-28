@@ -10,6 +10,7 @@ func (r *roundtripper) HandleDone(ctx context.Context, callbackData uint32) {
 	*r = true
 }
 
+// Roundtrip blocks until all pending requests are processed by the server.
 func Roundtrip[
 	CallbackData interface {
 		HandleDone(ctx context.Context, data uint32)

@@ -26,13 +26,19 @@ var (
 	// is unset or invalid.
 	ErrNoRuntimeDir = fmt.Errorf("%v is unset or invalid", runtimeDirEnv)
 
+	// ErrClosed indicates that a connection has been closed.
 	ErrClosed = raw.ErrClosed
 )
 
+// Connection is a connection to the Wayland compositor.
 type Connection raw.Connection
 
+// Interfaces is a function that gets an interface by name. A user is only
+// expected to pass it to [Connection.Init].
 type Interfaces = raw.Interfaces
 
+// Connect connects to a Wayland compositor by display name. If name is empty,
+// it's picked automatically.
 func Connect(ctx context.Context, name string) (*Connection, error) {
 	if socket, ok := os.LookupEnv(waylandSocketEnv); ok {
 		fd, err := strconv.Atoi(socket)
@@ -66,6 +72,8 @@ func Connect(ctx context.Context, name string) (*Connection, error) {
 	return newConnection(netConn)
 }
 
+// ConnectToFD connects to a Wayland compositor on an already open file
+// descriptor.
 func ConnectToFD(fd int) (*Connection, error) {
 	file := os.NewFile(uintptr(fd), waylandSocketEnv)
 	netConn, err := net.FileConn(file)
@@ -88,18 +96,25 @@ func newConnection(netConn net.Conn) (*Connection, error) {
 	return (*Connection)(raw), nil
 }
 
+// Init initializes a connection. This must be done at most once.
+//
+// Returns the wl_display object.
 func (c *Connection) Init(ifaces Interfaces) Object {
 	return (*raw.Connection)(c).Init(ifaces)
 }
 
+// Dispatch dispatches a single event. If the context is cancelled before an
+// event is received, the cancellation reason is returned.
 func (c *Connection) Dispatch(ctx context.Context) error {
 	return (*raw.Connection)(c).Dispatch(ctx)
 }
 
+// Err returns the first connection error, if any.
 func (c *Connection) Err() error {
 	return (*raw.Connection)(c).Err()
 }
 
+// Close closes the connection.
 func (c *Connection) Close() error {
 	return (*raw.Connection)(c).Close()
 }

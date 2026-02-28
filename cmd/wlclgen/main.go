@@ -29,6 +29,7 @@ func writeHeader(w *bytes.Buffer, pkgName string) {
 	writeLnf(w, ``)
 	writeLnf(w, `func paddedSize(l int) int { return l + (-l)&3 }`)
 	writeLnf(w, ``)
+	writeLnf(w, `// As converts a [wlcl.Object] to a typed object.`)
 	writeLnf(w, `func As[T ~struct { _ raw.Marker[T]; raw *raw.Object }](o wlcl.Object) T { return T{ raw: o }}`)
 }
 
@@ -78,7 +79,7 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 			case typeString:
 				baseArgsSize += 4
 				if arg.AllowNull {
-					writef(&argsSizeSb, "paddedSize(%s.Size())+", arg.ident)
+					writef(&argsSizeSb, "paddedSize(raw.NullString(%s).Size())+", arg.ident)
 				} else {
 					writef(&argsSizeSb, "paddedSize(len(%s)+1)+", arg.ident)
 				}
@@ -122,7 +123,7 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 				writeLnf(w, `args = conn.MarshalArray(args, %s)`, arg.ident)
 			case typeString:
 				if arg.AllowNull {
-					writeLnf(w, `args = conn.MarshalNullString(args, %s)`, arg.ident)
+					writeLnf(w, `args = conn.MarshalNullString(args, raw.NullString(%s))`, arg.ident)
 				} else {
 					writeLnf(w, `args = conn.MarshalString(args, %s)`, arg.ident)
 				}
@@ -288,9 +289,12 @@ func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 
 		writeLnf(w, `userData.(%sData).Handle%s(ctx, `, iface.ident, event.ident)
 		for _, arg := range event.Args {
-			if arg.Interface != "" {
+			switch {
+			case arg.Type == typeString && arg.AllowNull:
+				writef(w, "wlcl.NullString(%s), ", arg.ident)
+			case arg.Interface != "":
 				writef(w, "As[%s](%s), ", arg.ifaceIdent, arg.ident)
-			} else {
+			default:
 				writef(w, "%s, ", arg.ident)
 			}
 		}

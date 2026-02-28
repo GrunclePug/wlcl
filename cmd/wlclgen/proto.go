@@ -63,7 +63,7 @@ type Entry struct {
 	ident string
 }
 
-func convertType(arg *Arg, useInterface bool) string {
+func convertType(arg *Arg, forUnmarshalling bool) string {
 	switch arg.Type {
 	case typeInt:
 		return "int32"
@@ -73,11 +73,14 @@ func convertType(arg *Arg, useInterface bool) string {
 		return "float32"
 	case typeString:
 		if arg.AllowNull {
-			return "wlcl.NullString"
+			if forUnmarshalling {
+				return "wlcl.NullString"
+			}
+			return "raw.NullString"
 		}
 		return "string"
 	case typeObject, typeNewID:
-		if useInterface && arg.Interface != "" {
+		if forUnmarshalling && arg.Interface != "" {
 			return arg.ifaceIdent
 		}
 		return "wlcl.Object"

@@ -12,6 +12,7 @@ import (
 
 func paddedSize(l int) int { return l + (-l)&3 }
 
+// As converts a [wlcl.Object] to a typed object.
 func As[T ~struct {
 	_   raw.Marker[T]
 	raw *raw.Object
@@ -1427,9 +1428,9 @@ func (o_ WlDataOffer) Accept(serial uint32, mimeType wlcl.NullString) {
 	o := o_.raw
 	conn := o.Conn()
 	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		args = make([]byte, 0, paddedSize(mimeType.Size())+8)
+		args = make([]byte, 0, paddedSize(raw.NullString(mimeType).Size())+8)
 		args = conn.MarshalUint(args, serial)
-		args = conn.MarshalNullString(args, mimeType)
+		args = conn.MarshalNullString(args, raw.NullString(mimeType))
 		return
 	})
 	return
@@ -1887,7 +1888,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 	switch op {
 	case 0:
 		var (
-			mimeType wlcl.NullString
+			mimeType raw.NullString
 			err      error
 		)
 
@@ -1902,7 +1903,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
 				userData.(WlDataSourceData).HandleTarget(ctx,
-					mimeType,
+					wlcl.NullString(mimeType),
 				)
 			}, nil
 		} else {

@@ -103,13 +103,11 @@ linters:
         - name: error-return
         - name: error-strings
         - name: error-naming
-        # TODO
-        # - name: exported
+        - name: exported
         - name: increment-decrement
         - name: var-naming
         - name: var-declaration
-        # TODO
-        # - name: package-comments
+        - name: package-comments
         - name: range
         - name: receiver-naming
         - name: time-naming
@@ -126,3 +124,9 @@ linters:
       ignore-package-globs:
         - hazelnut.eclair.cafe/wlcl/raw
 
+  exclusions:
+    rules:
+      - linters:
+        - revive
+        text: "^exported:|^package-comments:"
+        path: "examples/.*|raw/.*"

@@ -26,7 +26,7 @@ func run(ctx context.Context) (err error) {
 	}
 	defer func() {
 		if cerr := conn.Close(); cerr != nil && err == nil {
-			err = cerr
+			err = fmt.Errorf("close: %v", err)
 		}
 	}()
 
