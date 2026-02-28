@@ -29,12 +29,13 @@ func writeHeader(w *bytes.Buffer, pkgName string) {
 	writeLnf(w, ``)
 	writeLnf(w, `func paddedLen(l int) int { return l + (-l)&3 }`)
 	writeLnf(w, ``)
+	writeLnf(w, `func As[T ~struct { _ wlcl.Marker[T]; raw *raw.Object }](o *wlcl.Object) T { return T{ raw: o }}`)
 }
 
 func writeRequests(w *bytes.Buffer, iface *Interface) {
 	for op, request := range iface.Requests {
 		writeDescription(w, request.Description)
-		writef(w, `func (o_ *%s) %s(`, iface.ident, request.ident)
+		writef(w, `func (o_ %s) %s(`, iface.ident, request.ident)
 
 		for _, arg := range request.Args {
 			if arg.Type == typeNewID {
@@ -53,13 +54,13 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 				if arg.Interface == "" {
 					write(w, "*raw.Object, ")
 				} else {
-					writef(w, "*%s, ", arg.ifaceIdent)
+					writef(w, "%s, ", arg.ifaceIdent)
 				}
 			}
 		}
 		writeLnf(w, `) {`)
 
-		writeLnf(w, "o := (*raw.Object)(o_)")
+		writeLnf(w, "o := o_.raw")
 		writeLnf(w, "conn := o.Conn()")
 
 		var argsSizeSb strings.Builder
@@ -118,7 +119,7 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 			case typeString:
 				writeLnf(w, `args = conn.MarshalString(args, %s)`, arg.ident)
 			case typeObject:
-				writeLnf(w, `args = conn.MarshalObject(args, (*raw.Object)(%s))`, arg.ident)
+				writeLnf(w, `args = conn.MarshalObject(args, %s.raw)`, arg.ident)
 			case typeNewID:
 				if arg.Interface == "" {
 					writeLnf(w, `%s, args = conn.MarshalNewIDUnknown(args, %sInterface, %sVersion)`,
@@ -152,7 +153,7 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 				if arg.Interface == "" {
 					write(w, arg.ident)
 				} else {
-					writef(w, "(*%s)(%s)", arg.ifaceIdent, arg.ident)
+					writef(w, "As[%s](%s)", arg.ifaceIdent, arg.ident)
 				}
 				cont = true
 			}
@@ -275,7 +276,7 @@ func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 		writeLnf(w, `userData.(%sData).Handle%s(ctx, `, iface.ident, event.ident)
 		for _, arg := range event.Args {
 			if arg.Interface != "" {
-				writef(w, "(*%s)(%s), ", arg.ifaceIdent, arg.ident)
+				writef(w, "As[%s](%s), ", arg.ifaceIdent, arg.ident)
 			} else {
 				writef(w, "%s, ", arg.ident)
 			}
@@ -304,17 +305,19 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 
 	for _, iface := range p.Interfaces {
 		writeDescription(w, iface.Description)
-		writeLnf(w, `type %s raw.Object`, iface.ident)
+		writeLnf(w, `type %s struct { _ wlcl.Marker[%s]; raw *raw.Object }`, iface.ident, iface.ident)
 		writeLnf(w, ``)
 
-		writeLnf(w,
-			`func (o *%s) Conn() *wlcl.Connection { return (*wlcl.Connection)((*wlcl.Object)(o).Conn()) }`,
-			iface.ident)
+		writeLnf(w, `func (o %s) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }`, iface.ident)
 		writeLnf(w, ``)
-		writeLnf(w, `func (o *%s) UserData() %sData { return (*wlcl.Object)(o).UserData().(%sData) }`,
+
+		writeLnf(w, `func (o %s) IsSet() bool { return o.raw != nil }`, iface.ident)
+		writeLnf(w, ``)
+
+		writeLnf(w, `func (o %s) UserData() %sData { return o.raw.UserData().(%sData) }`,
 			iface.ident, iface.ident, iface.ident)
 		writeLnf(w, ``)
-		writeLnf(w, `func (o *%s) SetUserData(v %sData) { (*wlcl.Object)(o).SetUserData(v) }`, iface.ident, iface.ident)
+		writeLnf(w, `func (o %s) SetUserData(v %sData) { o.raw.SetUserData(v) }`, iface.ident, iface.ident)
 		writeLnf(w, ``)
 
 		writeRequests(w, iface)

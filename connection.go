@@ -29,13 +29,9 @@ var (
 	ErrClosed = raw.ErrClosed
 )
 
-type Object = raw.Object
-
-type Interface = raw.Interface
+type Connection raw.Connection
 
 type Interfaces = raw.Interfaces
-
-type Connection raw.Connection
 
 func Connect(ctx context.Context, name string) (*Connection, error) {
 	if socket, ok := os.LookupEnv(waylandSocketEnv); ok {

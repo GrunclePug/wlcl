@@ -30,7 +30,7 @@ func run(ctx context.Context) (err error) {
 		}
 	}()
 
-	display := (*WlDisplay)(conn.Init(Interfaces))
+	display := As[WlDisplay](conn.Init(Interfaces))
 
 	registry := display.GetRegistry()
 	registry.SetUserData(&registryData{})

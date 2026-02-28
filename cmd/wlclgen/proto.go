@@ -74,7 +74,7 @@ func convertType(arg *Arg, useInterface bool) string {
 		return typeString
 	case typeObject, typeNewID:
 		if useInterface && arg.Interface != "" {
-			return "*" + arg.ifaceIdent
+			return arg.ifaceIdent
 		}
 		return "*wlcl.Object"
 	case typeArray:

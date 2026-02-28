@@ -13,16 +13,16 @@ import (
 //go:generate go tool wlclgen -out gen.go *.xml
 
 type Client struct {
-	Registry                 *WlRegistry
-	Compositor               *WlCompositor
-	XdgWmBase                *XdgWmBase
-	Viewporter               *WpViewporter
-	SinglePixelBufferManager *WpSinglePixelBufferManagerV1
+	Registry                 WlRegistry
+	Compositor               WlCompositor
+	XdgWmBase                XdgWmBase
+	Viewporter               WpViewporter
+	SinglePixelBufferManager WpSinglePixelBufferManagerV1
 
-	Surface     *WlSurface
-	Viewport    *WpViewport
-	XdgSurface  *XdgSurface
-	XdgToplevel *XdgToplevel
+	Surface     WlSurface
+	Viewport    WpViewport
+	XdgSurface  XdgSurface
+	XdgToplevel XdgToplevel
 
 	Configured bool
 	Closed     bool
@@ -35,13 +35,13 @@ type ClientRegistryData Client
 func (c *ClientRegistryData) HandleGlobal(ctx context.Context, name uint32, iface string, version uint32) {
 	switch iface {
 	case "wl_compositor":
-		c.Compositor = (*WlCompositor)(c.Registry.Bind(name, iface, 1))
+		c.Compositor = As[WlCompositor](c.Registry.Bind(name, iface, 1))
 	case "xdg_wm_base":
-		c.XdgWmBase = (*XdgWmBase)(c.Registry.Bind(name, iface, 1))
+		c.XdgWmBase = As[XdgWmBase](c.Registry.Bind(name, iface, 1))
 	case "wp_viewporter":
-		c.Viewporter = (*WpViewporter)(c.Registry.Bind(name, iface, 1))
+		c.Viewporter = As[WpViewporter](c.Registry.Bind(name, iface, 1))
 	case "wp_single_pixel_buffer_manager_v1":
-		c.SinglePixelBufferManager = (*WpSinglePixelBufferManagerV1)(c.Registry.Bind(name, iface, 1))
+		c.SinglePixelBufferManager = As[WpSinglePixelBufferManagerV1](c.Registry.Bind(name, iface, 1))
 	}
 }
 
@@ -104,22 +104,22 @@ func run(ctx context.Context) error {
 	}()
 
 	client := &Client{
-		Registry:                 nil,
-		Compositor:               nil,
-		XdgWmBase:                nil,
-		Viewporter:               nil,
-		SinglePixelBufferManager: nil,
-		Surface:                  nil,
-		Viewport:                 nil,
-		XdgSurface:               nil,
-		XdgToplevel:              nil,
+		Registry:                 WlRegistry{},
+		Compositor:               WlCompositor{},
+		XdgWmBase:                XdgWmBase{},
+		Viewporter:               WpViewporter{},
+		SinglePixelBufferManager: WpSinglePixelBufferManagerV1{},
+		Surface:                  WlSurface{},
+		Viewport:                 WpViewport{},
+		XdgSurface:               XdgSurface{},
+		XdgToplevel:              XdgToplevel{},
 		Configured:               false,
 		Closed:                   false,
 		NextWidth:                600,
 		NextHeight:               400,
 	}
 
-	display := (*WlDisplay)(conn.Init(Interfaces))
+	display := As[WlDisplay](conn.Init(Interfaces))
 	client.Registry = display.GetRegistry()
 	client.Registry.SetUserData((*ClientRegistryData)(client))
 
@@ -127,8 +127,8 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("roundtrip: %v", err)
 	}
 
-	if client.Compositor == nil || client.XdgWmBase == nil || client.Viewporter == nil ||
-		client.SinglePixelBufferManager == nil {
+	if !client.Compositor.IsSet() || !client.XdgWmBase.IsSet() || !client.Viewporter.IsSet() ||
+		!client.SinglePixelBufferManager.IsSet() {
 		return errors.New("no required globals")
 	}
 
