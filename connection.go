@@ -88,7 +88,7 @@ func newConnection(netConn net.Conn) (*Connection, error) {
 	return (*Connection)(raw), nil
 }
 
-func (c *Connection) Init(ifaces Interfaces) *Object {
+func (c *Connection) Init(ifaces Interfaces) Object {
 	return (*raw.Connection)(c).Init(ifaces)
 }
 

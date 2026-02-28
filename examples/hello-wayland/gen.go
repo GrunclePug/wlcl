@@ -15,7 +15,7 @@ func paddedSize(l int) int { return l + (-l)&3 }
 func As[T ~struct {
 	_   raw.Marker[T]
 	raw *raw.Object
-}](o *wlcl.Object) T { return T{raw: o} }
+}](o wlcl.Object) T { return T{raw: o} }
 
 /*
 
@@ -499,7 +499,7 @@ type WlDisplayData interface {
 		own set of error codes.  The message is a brief description
 		of the error, for (debugging) convenience.
 	*/
-	HandleError(ctx context.Context, objectId *wlcl.Object, code uint32, message string)
+	HandleError(ctx context.Context, objectId wlcl.Object, code uint32, message string)
 
 	/*
 		This event is used internally by the object ID management
@@ -513,7 +513,7 @@ type WlDisplayData interface {
 
 type WlDisplayStub struct{}
 
-func (WlDisplayStub) HandleError(ctx context.Context, objectId *wlcl.Object, code uint32, message string) {
+func (WlDisplayStub) HandleError(ctx context.Context, objectId wlcl.Object, code uint32, message string) {
 }
 
 func (WlDisplayStub) HandleDeleteId(ctx context.Context, id uint32) {}
@@ -522,7 +522,7 @@ func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (ra
 	switch op {
 	case 0:
 		var (
-			objectId *wlcl.Object
+			objectId wlcl.Object
 			code     uint32
 			message  string
 			err      error
@@ -2215,7 +2215,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 	switch op {
 	case 0:
 		var (
-			id  *wlcl.Object
+			id  wlcl.Object
 			err error
 		)
 
@@ -2239,10 +2239,10 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 	case 1:
 		var (
 			serial  uint32
-			surface *wlcl.Object
+			surface wlcl.Object
 			x       float32
 			y       float32
-			id      *wlcl.Object
+			id      wlcl.Object
 			err     error
 		)
 
@@ -2342,7 +2342,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 		}
 	case 5:
 		var (
-			id  *wlcl.Object
+			id  wlcl.Object
 			err error
 		)
 
@@ -3586,7 +3586,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 	switch op {
 	case 0:
 		var (
-			output *wlcl.Object
+			output wlcl.Object
 			err    error
 		)
 
@@ -3609,7 +3609,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 		}
 	case 1:
 		var (
-			output *wlcl.Object
+			output wlcl.Object
 			err    error
 		)
 
@@ -4305,7 +4305,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 	case 0:
 		var (
 			serial   uint32
-			surface  *wlcl.Object
+			surface  wlcl.Object
 			surfaceX float32
 			surfaceY float32
 			err      error
@@ -4340,7 +4340,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 	case 1:
 		var (
 			serial  uint32
-			surface *wlcl.Object
+			surface wlcl.Object
 			err     error
 		)
 
@@ -4870,7 +4870,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 	case 1:
 		var (
 			serial  uint32
-			surface *wlcl.Object
+			surface wlcl.Object
 			keys    []byte
 			err     error
 		)
@@ -4901,7 +4901,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 	case 2:
 		var (
 			serial  uint32
-			surface *wlcl.Object
+			surface wlcl.Object
 			err     error
 		)
 
@@ -5223,7 +5223,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 		var (
 			serial  uint32
 			time    uint32
-			surface *wlcl.Object
+			surface wlcl.Object
 			id      int32
 			x       float32
 			y       float32

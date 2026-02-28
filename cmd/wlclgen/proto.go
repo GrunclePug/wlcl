@@ -80,7 +80,7 @@ func convertType(arg *Arg, useInterface bool) string {
 		if useInterface && arg.Interface != "" {
 			return arg.ifaceIdent
 		}
-		return "*wlcl.Object"
+		return "wlcl.Object"
 	case typeArray:
 		return "[]byte"
 	case typeFD:

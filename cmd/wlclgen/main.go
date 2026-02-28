@@ -29,7 +29,7 @@ func writeHeader(w *bytes.Buffer, pkgName string) {
 	writeLnf(w, ``)
 	writeLnf(w, `func paddedSize(l int) int { return l + (-l)&3 }`)
 	writeLnf(w, ``)
-	writeLnf(w, `func As[T ~struct { _ raw.Marker[T]; raw *raw.Object }](o *wlcl.Object) T { return T{ raw: o }}`)
+	writeLnf(w, `func As[T ~struct { _ raw.Marker[T]; raw *raw.Object }](o wlcl.Object) T { return T{ raw: o }}`)
 }
 
 func writeRequests(w *bytes.Buffer, iface *Interface) {

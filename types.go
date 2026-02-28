@@ -4,7 +4,7 @@ import (
 	"hazelnut.eclair.cafe/wlcl/raw"
 )
 
-type Object = raw.Object
+type Object = *raw.Object
 
 type NullString = raw.NullString
 
