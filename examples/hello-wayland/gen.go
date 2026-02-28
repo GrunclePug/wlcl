@@ -104,6 +104,8 @@ func (o_ *WpSinglePixelBufferManagerV1) CreateU32RgbaBuffer(r uint32, g uint32, 
 type WpSinglePixelBufferManagerV1Data interface {
 }
 
+type WpSinglePixelBufferManagerV1Stub struct{}
+
 func processEventWpSinglePixelBufferManagerV1(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	default:
@@ -198,6 +200,8 @@ func (o_ *WpViewporter) GetViewport(surface *WlSurface) *WpViewport {
 
 type WpViewporterData interface {
 }
+
+type WpViewporterStub struct{}
 
 func processEventWpViewporter(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -351,6 +355,8 @@ func (o_ *WpViewport) SetDestination(width int32, height int32) {
 type WpViewportData interface {
 }
 
+type WpViewportStub struct{}
+
 func processEventWpViewport(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	default:
@@ -485,6 +491,13 @@ type WlDisplayData interface {
 	*/
 	HandleDeleteId(ctx context.Context, id uint32)
 }
+
+type WlDisplayStub struct{}
+
+func (WlDisplayStub) HandleError(ctx context.Context, objectId *wlcl.Object, code uint32, message string) {
+}
+
+func (WlDisplayStub) HandleDeleteId(ctx context.Context, id uint32) {}
 
 func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -640,6 +653,13 @@ type WlRegistryData interface {
 	HandleGlobalRemove(ctx context.Context, name uint32)
 }
 
+type WlRegistryStub struct{}
+
+func (WlRegistryStub) HandleGlobal(ctx context.Context, name uint32, interface_ string, version uint32) {
+}
+
+func (WlRegistryStub) HandleGlobalRemove(ctx context.Context, name uint32) {}
+
 func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	case 0:
@@ -731,6 +751,10 @@ type WlCallbackData interface {
 	HandleDone(ctx context.Context, callbackData uint32)
 }
 
+type WlCallbackStub struct{}
+
+func (WlCallbackStub) HandleDone(ctx context.Context, callbackData uint32) {}
+
 func processEventWlCallback(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	case 0:
@@ -818,6 +842,8 @@ func (o_ *WlCompositor) CreateRegion() *WlRegion {
 
 type WlCompositorData interface {
 }
+
+type WlCompositorStub struct{}
 
 func processEventWlCompositor(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -924,6 +950,8 @@ func (o_ *WlShmPool) Resize(size int32) {
 type WlShmPoolData interface {
 }
 
+type WlShmPoolStub struct{}
+
 func processEventWlShmPool(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	default:
@@ -1004,6 +1032,10 @@ type WlShmData interface {
 	*/
 	HandleFormat(ctx context.Context, format uint32)
 }
+
+type WlShmStub struct{}
+
+func (WlShmStub) HandleFormat(ctx context.Context, format uint32) {}
 
 func processEventWlShm(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -1277,6 +1309,10 @@ type WlBufferData interface {
 	HandleRelease(ctx context.Context)
 }
 
+type WlBufferStub struct{}
+
+func (WlBufferStub) HandleRelease(ctx context.Context) {}
+
 func processEventWlBuffer(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	case 0:
@@ -1522,6 +1558,14 @@ type WlDataOfferData interface {
 	*/
 	HandleAction(ctx context.Context, dndAction uint32)
 }
+
+type WlDataOfferStub struct{}
+
+func (WlDataOfferStub) HandleOffer(ctx context.Context, mimeType string) {}
+
+func (WlDataOfferStub) HandleSourceActions(ctx context.Context, sourceActions uint32) {}
+
+func (WlDataOfferStub) HandleAction(ctx context.Context, dndAction uint32) {}
 
 func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -1779,6 +1823,20 @@ type WlDataSourceData interface {
 	*/
 	HandleAction(ctx context.Context, dndAction uint32)
 }
+
+type WlDataSourceStub struct{}
+
+func (WlDataSourceStub) HandleTarget(ctx context.Context, mimeType string) {}
+
+func (WlDataSourceStub) HandleSend(ctx context.Context, mimeType string, fd int) {}
+
+func (WlDataSourceStub) HandleCancelled(ctx context.Context) {}
+
+func (WlDataSourceStub) HandleDndDropPerformed(ctx context.Context) {}
+
+func (WlDataSourceStub) HandleDndFinished(ctx context.Context) {}
+
+func (WlDataSourceStub) HandleAction(ctx context.Context, dndAction uint32) {}
 
 func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -2092,6 +2150,21 @@ type WlDataDeviceData interface {
 	HandleSelection(ctx context.Context, id *WlDataOffer)
 }
 
+type WlDataDeviceStub struct{}
+
+func (WlDataDeviceStub) HandleDataOffer(ctx context.Context, id *WlDataOffer) {}
+
+func (WlDataDeviceStub) HandleEnter(ctx context.Context, serial uint32, surface *WlSurface, x float32, y float32, id *WlDataOffer) {
+}
+
+func (WlDataDeviceStub) HandleLeave(ctx context.Context) {}
+
+func (WlDataDeviceStub) HandleMotion(ctx context.Context, time uint32, x float32, y float32) {}
+
+func (WlDataDeviceStub) HandleDrop(ctx context.Context) {}
+
+func (WlDataDeviceStub) HandleSelection(ctx context.Context, id *WlDataOffer) {}
+
 func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	case 0:
@@ -2324,6 +2397,8 @@ func (o_ *WlDataDeviceManager) GetDataDevice(seat *WlSeat) *WlDataDevice {
 type WlDataDeviceManagerData interface {
 }
 
+type WlDataDeviceManagerStub struct{}
+
 func processEventWlDataDeviceManager(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	default:
@@ -2414,6 +2489,8 @@ func (o_ *WlShell) GetShellSurface(surface *WlSurface) *WlShellSurface {
 
 type WlShellData interface {
 }
+
+type WlShellStub struct{}
 
 func processEventWlShell(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -2740,6 +2817,15 @@ type WlShellSurfaceData interface {
 	*/
 	HandlePopupDone(ctx context.Context)
 }
+
+type WlShellSurfaceStub struct{}
+
+func (WlShellSurfaceStub) HandlePing(ctx context.Context, serial uint32) {}
+
+func (WlShellSurfaceStub) HandleConfigure(ctx context.Context, edges uint32, width int32, height int32) {
+}
+
+func (WlShellSurfaceStub) HandlePopupDone(ctx context.Context) {}
 
 func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -3438,6 +3524,16 @@ type WlSurfaceData interface {
 	HandlePreferredBufferTransform(ctx context.Context, transform uint32)
 }
 
+type WlSurfaceStub struct{}
+
+func (WlSurfaceStub) HandleEnter(ctx context.Context, output *WlOutput) {}
+
+func (WlSurfaceStub) HandleLeave(ctx context.Context, output *WlOutput) {}
+
+func (WlSurfaceStub) HandlePreferredBufferScale(ctx context.Context, factor int32) {}
+
+func (WlSurfaceStub) HandlePreferredBufferTransform(ctx context.Context, transform uint32) {}
+
 func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	case 0:
@@ -3702,6 +3798,12 @@ type WlSeatData interface {
 	*/
 	HandleName(ctx context.Context, name string)
 }
+
+type WlSeatStub struct{}
+
+func (WlSeatStub) HandleCapabilities(ctx context.Context, capabilities uint32) {}
+
+func (WlSeatStub) HandleName(ctx context.Context, name string) {}
 
 func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -4116,6 +4218,34 @@ type WlPointerData interface {
 		guaranteed.
 	*/
 	HandleAxisRelativeDirection(ctx context.Context, axis uint32, direction uint32)
+}
+
+type WlPointerStub struct{}
+
+func (WlPointerStub) HandleEnter(ctx context.Context, serial uint32, surface *WlSurface, surfaceX float32, surfaceY float32) {
+}
+
+func (WlPointerStub) HandleLeave(ctx context.Context, serial uint32, surface *WlSurface) {}
+
+func (WlPointerStub) HandleMotion(ctx context.Context, time uint32, surfaceX float32, surfaceY float32) {
+}
+
+func (WlPointerStub) HandleButton(ctx context.Context, serial uint32, time uint32, button uint32, state uint32) {
+}
+
+func (WlPointerStub) HandleAxis(ctx context.Context, time uint32, axis uint32, value float32) {}
+
+func (WlPointerStub) HandleFrame(ctx context.Context) {}
+
+func (WlPointerStub) HandleAxisSource(ctx context.Context, axisSource uint32) {}
+
+func (WlPointerStub) HandleAxisStop(ctx context.Context, time uint32, axis uint32) {}
+
+func (WlPointerStub) HandleAxisDiscrete(ctx context.Context, axis uint32, discrete int32) {}
+
+func (WlPointerStub) HandleAxisValue120(ctx context.Context, axis uint32, value120 int32) {}
+
+func (WlPointerStub) HandleAxisRelativeDirection(ctx context.Context, axis uint32, direction uint32) {
 }
 
 func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
@@ -4640,6 +4770,23 @@ type WlKeyboardData interface {
 	HandleRepeatInfo(ctx context.Context, rate int32, delay int32)
 }
 
+type WlKeyboardStub struct{}
+
+func (WlKeyboardStub) HandleKeymap(ctx context.Context, format uint32, fd int, size uint32) {}
+
+func (WlKeyboardStub) HandleEnter(ctx context.Context, serial uint32, surface *WlSurface, keys []byte) {
+}
+
+func (WlKeyboardStub) HandleLeave(ctx context.Context, serial uint32, surface *WlSurface) {}
+
+func (WlKeyboardStub) HandleKey(ctx context.Context, serial uint32, time uint32, key uint32, state uint32) {
+}
+
+func (WlKeyboardStub) HandleModifiers(ctx context.Context, serial uint32, modsDepressed uint32, modsLatched uint32, modsLocked uint32, group uint32) {
+}
+
+func (WlKeyboardStub) HandleRepeatInfo(ctx context.Context, rate int32, delay int32) {}
+
 func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	case 0:
@@ -5004,6 +5151,23 @@ type WlTouchData interface {
 	*/
 	HandleOrientation(ctx context.Context, id int32, orientation float32)
 }
+
+type WlTouchStub struct{}
+
+func (WlTouchStub) HandleDown(ctx context.Context, serial uint32, time uint32, surface *WlSurface, id int32, x float32, y float32) {
+}
+
+func (WlTouchStub) HandleUp(ctx context.Context, serial uint32, time uint32, id int32) {}
+
+func (WlTouchStub) HandleMotion(ctx context.Context, time uint32, id int32, x float32, y float32) {}
+
+func (WlTouchStub) HandleFrame(ctx context.Context) {}
+
+func (WlTouchStub) HandleCancel(ctx context.Context) {}
+
+func (WlTouchStub) HandleShape(ctx context.Context, id int32, major float32, minor float32) {}
+
+func (WlTouchStub) HandleOrientation(ctx context.Context, id int32, orientation float32) {}
 
 func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -5395,6 +5559,22 @@ type WlOutputData interface {
 	HandleDescription(ctx context.Context, description string)
 }
 
+type WlOutputStub struct{}
+
+func (WlOutputStub) HandleGeometry(ctx context.Context, x int32, y int32, physicalWidth int32, physicalHeight int32, subpixel int32, make string, model string, transform int32) {
+}
+
+func (WlOutputStub) HandleMode(ctx context.Context, flags uint32, width int32, height int32, refresh int32) {
+}
+
+func (WlOutputStub) HandleDone(ctx context.Context) {}
+
+func (WlOutputStub) HandleScale(ctx context.Context, factor int32) {}
+
+func (WlOutputStub) HandleName(ctx context.Context, name string) {}
+
+func (WlOutputStub) HandleDescription(ctx context.Context, description string) {}
+
 func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	case 0:
@@ -5697,6 +5877,8 @@ func (o_ *WlRegion) Subtract(x int32, y int32, width int32, height int32) {
 type WlRegionData interface {
 }
 
+type WlRegionStub struct{}
+
 func processEventWlRegion(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	default:
@@ -5797,6 +5979,8 @@ func (o_ *WlSubcompositor) GetSubsurface(surface *WlSurface, parent *WlSurface) 
 
 type WlSubcompositorData interface {
 }
+
+type WlSubcompositorStub struct{}
 
 func processEventWlSubcompositor(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -5994,6 +6178,8 @@ func (o_ *WlSubsurface) SetDesync() {
 type WlSubsurfaceData interface {
 }
 
+type WlSubsurfaceStub struct{}
+
 func processEventWlSubsurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	default:
@@ -6061,6 +6247,8 @@ func (o_ *WlFixes) DestroyRegistry(registry *WlRegistry) {
 
 type WlFixesData interface {
 }
+
+type WlFixesStub struct{}
 
 func processEventWlFixes(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -6218,6 +6406,10 @@ type XdgWmBaseData interface {
 	*/
 	HandlePing(ctx context.Context, serial uint32)
 }
+
+type XdgWmBaseStub struct{}
+
+func (XdgWmBaseStub) HandlePing(ctx context.Context, serial uint32) {}
 
 func processEventXdgWmBase(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -6505,6 +6697,8 @@ func (o_ *XdgPositioner) SetParentConfigure(serial uint32) {
 
 type XdgPositionerData interface {
 }
+
+type XdgPositionerStub struct{}
 
 func processEventXdgPositioner(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -6879,6 +7073,10 @@ type XdgSurfaceData interface {
 	*/
 	HandleConfigure(ctx context.Context, serial uint32)
 }
+
+type XdgSurfaceStub struct{}
+
+func (XdgSurfaceStub) HandleConfigure(ctx context.Context, serial uint32) {}
 
 func processEventXdgSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -7488,6 +7686,17 @@ type XdgToplevelData interface {
 	HandleWmCapabilities(ctx context.Context, capabilities []byte)
 }
 
+type XdgToplevelStub struct{}
+
+func (XdgToplevelStub) HandleConfigure(ctx context.Context, width int32, height int32, states []byte) {
+}
+
+func (XdgToplevelStub) HandleClose(ctx context.Context) {}
+
+func (XdgToplevelStub) HandleConfigureBounds(ctx context.Context, width int32, height int32) {}
+
+func (XdgToplevelStub) HandleWmCapabilities(ctx context.Context, capabilities []byte) {}
+
 func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
 	case 0:
@@ -7927,6 +8136,15 @@ type XdgPopupData interface {
 	*/
 	HandleRepositioned(ctx context.Context, token uint32)
 }
+
+type XdgPopupStub struct{}
+
+func (XdgPopupStub) HandleConfigure(ctx context.Context, x int32, y int32, width int32, height int32) {
+}
+
+func (XdgPopupStub) HandlePopupDone(ctx context.Context) {}
+
+func (XdgPopupStub) HandleRepositioned(ctx context.Context, token uint32) {}
 
 func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {

@@ -164,6 +164,48 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 	}
 }
 
+func writeData(w *bytes.Buffer, iface *Interface) {
+	writeLnf(w, `type %sData interface{`, iface.ident)
+
+	for _, event := range iface.Events {
+		writeDescription(w, event.Description)
+
+		writef(w, `Handle%s(ctx context.Context, `, event.ident)
+		for _, arg := range event.Args {
+			if arg.Type == typeNewID {
+				if arg.Interface == "" {
+					writef(w, "%sInterface string, %sVersion uint32, ", arg.ident, arg.ident)
+				}
+			}
+			writef(w, "%s %s,", arg.ident, convertType(arg, true))
+		}
+
+		writeLnf(w, ")")
+		writeLnf(w, ``)
+	}
+
+	writeLnf(w, `}`)
+}
+
+func writeStub(w *bytes.Buffer, iface *Interface) {
+	writeLnf(w, `type %sStub struct{}`, iface.ident)
+
+	for _, event := range iface.Events {
+		writef(w, `func (%sStub) Handle%s(ctx context.Context, `, iface.ident, event.ident)
+		for _, arg := range event.Args {
+			if arg.Type == typeNewID {
+				if arg.Interface == "" {
+					writef(w, "%sInterface string, %sVersion uint32, ", arg.ident, arg.ident)
+				}
+			}
+			writef(w, "%s %s,", arg.ident, convertType(arg, true))
+		}
+
+		writeLnf(w, ") {}")
+		writeLnf(w, ``)
+	}
+}
+
 func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 	writeLnf(w,
 		`func processEvent%s(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {`,
@@ -276,25 +318,12 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 		writeLnf(w, ``)
 
 		writeRequests(w, iface)
+		writeLnf(w, ``)
 
-		writeLnf(w, `type %sData interface{`, iface.ident)
-		for _, event := range iface.Events {
-			writeDescription(w, event.Description)
+		writeData(w, iface)
+		writeLnf(w, ``)
 
-			writef(w, `Handle%s(ctx context.Context, `, event.ident)
-			for _, arg := range event.Args {
-				if arg.Type == typeNewID {
-					if arg.Interface == "" {
-						writef(w, "%sInterface string, %sVersion uint32, ", arg.ident, arg.ident)
-					}
-				}
-				writef(w, "%s %s,", arg.ident, convertType(arg, true))
-			}
-
-			writeLnf(w, ")")
-			writeLnf(w, ``)
-		}
-		writeLnf(w, `}`)
+		writeStub(w, iface)
 		writeLnf(w, ``)
 
 		writeProcessEvent(w, iface)
