@@ -362,14 +362,10 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 
 		for _, enum := range iface.Enums {
 			writeDescription(w, enum.Description)
-			writeLnf(w, `type %s%s int`, iface.ident, enum.ident)
-			writeLnf(w, ``)
-
 			writeLnf(w, `const (`)
 			for _, entry := range enum.Entries {
 				writeDescription(w, entry.Description)
-				writeLnf(w, `%s%s%s = %s%s(%s)`, iface.ident, enum.ident, entry.ident,
-					iface.ident, enum.ident, entry.Value)
+				writeLnf(w, `%s%s%s = %s`, iface.ident, enum.ident, entry.ident, entry.Value)
 			}
 			writeLnf(w, `)`)
 		}

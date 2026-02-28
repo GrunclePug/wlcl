@@ -203,13 +203,11 @@ var interfaceWlDisplay = raw.Interface{
 	These errors are global and can be emitted in response to any
 	server request.
 */
-type WlDisplayError int
-
 const (
-	WlDisplayErrorInvalidObject  = WlDisplayError(0)
-	WlDisplayErrorInvalidMethod  = WlDisplayError(1)
-	WlDisplayErrorNoMemory       = WlDisplayError(2)
-	WlDisplayErrorImplementation = WlDisplayError(3)
+	WlDisplayErrorInvalidObject  = 0
+	WlDisplayErrorInvalidMethod  = 1
+	WlDisplayErrorNoMemory       = 2
+	WlDisplayErrorImplementation = 3
 )
 
 /*
@@ -709,12 +707,10 @@ var interfaceWlShm = raw.Interface{
 /*
 	These errors can be emitted in response to wl_shm requests.
 */
-type WlShmError int
-
 const (
-	WlShmErrorInvalidFormat = WlShmError(0)
-	WlShmErrorInvalidStride = WlShmError(1)
-	WlShmErrorInvalidFd     = WlShmError(2)
+	WlShmErrorInvalidFormat = 0
+	WlShmErrorInvalidStride = 1
+	WlShmErrorInvalidFd     = 2
 )
 
 /*
@@ -731,152 +727,150 @@ const (
 	For all wl_shm formats and unless specified in another protocol
 	extension, pre-multiplied alpha is used for pixel values.
 */
-type WlShmFormat int
-
 const (
-	WlShmFormatArgb8888             = WlShmFormat(0)
-	WlShmFormatXrgb8888             = WlShmFormat(1)
-	WlShmFormatC8                   = WlShmFormat(0x20203843)
-	WlShmFormatRgb332               = WlShmFormat(0x38424752)
-	WlShmFormatBgr233               = WlShmFormat(0x38524742)
-	WlShmFormatXrgb4444             = WlShmFormat(0x32315258)
-	WlShmFormatXbgr4444             = WlShmFormat(0x32314258)
-	WlShmFormatRgbx4444             = WlShmFormat(0x32315852)
-	WlShmFormatBgrx4444             = WlShmFormat(0x32315842)
-	WlShmFormatArgb4444             = WlShmFormat(0x32315241)
-	WlShmFormatAbgr4444             = WlShmFormat(0x32314241)
-	WlShmFormatRgba4444             = WlShmFormat(0x32314152)
-	WlShmFormatBgra4444             = WlShmFormat(0x32314142)
-	WlShmFormatXrgb1555             = WlShmFormat(0x35315258)
-	WlShmFormatXbgr1555             = WlShmFormat(0x35314258)
-	WlShmFormatRgbx5551             = WlShmFormat(0x35315852)
-	WlShmFormatBgrx5551             = WlShmFormat(0x35315842)
-	WlShmFormatArgb1555             = WlShmFormat(0x35315241)
-	WlShmFormatAbgr1555             = WlShmFormat(0x35314241)
-	WlShmFormatRgba5551             = WlShmFormat(0x35314152)
-	WlShmFormatBgra5551             = WlShmFormat(0x35314142)
-	WlShmFormatRgb565               = WlShmFormat(0x36314752)
-	WlShmFormatBgr565               = WlShmFormat(0x36314742)
-	WlShmFormatRgb888               = WlShmFormat(0x34324752)
-	WlShmFormatBgr888               = WlShmFormat(0x34324742)
-	WlShmFormatXbgr8888             = WlShmFormat(0x34324258)
-	WlShmFormatRgbx8888             = WlShmFormat(0x34325852)
-	WlShmFormatBgrx8888             = WlShmFormat(0x34325842)
-	WlShmFormatAbgr8888             = WlShmFormat(0x34324241)
-	WlShmFormatRgba8888             = WlShmFormat(0x34324152)
-	WlShmFormatBgra8888             = WlShmFormat(0x34324142)
-	WlShmFormatXrgb2101010          = WlShmFormat(0x30335258)
-	WlShmFormatXbgr2101010          = WlShmFormat(0x30334258)
-	WlShmFormatRgbx1010102          = WlShmFormat(0x30335852)
-	WlShmFormatBgrx1010102          = WlShmFormat(0x30335842)
-	WlShmFormatArgb2101010          = WlShmFormat(0x30335241)
-	WlShmFormatAbgr2101010          = WlShmFormat(0x30334241)
-	WlShmFormatRgba1010102          = WlShmFormat(0x30334152)
-	WlShmFormatBgra1010102          = WlShmFormat(0x30334142)
-	WlShmFormatYuyv                 = WlShmFormat(0x56595559)
-	WlShmFormatYvyu                 = WlShmFormat(0x55595659)
-	WlShmFormatUyvy                 = WlShmFormat(0x59565955)
-	WlShmFormatVyuy                 = WlShmFormat(0x59555956)
-	WlShmFormatAyuv                 = WlShmFormat(0x56555941)
-	WlShmFormatNv12                 = WlShmFormat(0x3231564e)
-	WlShmFormatNv21                 = WlShmFormat(0x3132564e)
-	WlShmFormatNv16                 = WlShmFormat(0x3631564e)
-	WlShmFormatNv61                 = WlShmFormat(0x3136564e)
-	WlShmFormatYuv410               = WlShmFormat(0x39565559)
-	WlShmFormatYvu410               = WlShmFormat(0x39555659)
-	WlShmFormatYuv411               = WlShmFormat(0x31315559)
-	WlShmFormatYvu411               = WlShmFormat(0x31315659)
-	WlShmFormatYuv420               = WlShmFormat(0x32315559)
-	WlShmFormatYvu420               = WlShmFormat(0x32315659)
-	WlShmFormatYuv422               = WlShmFormat(0x36315559)
-	WlShmFormatYvu422               = WlShmFormat(0x36315659)
-	WlShmFormatYuv444               = WlShmFormat(0x34325559)
-	WlShmFormatYvu444               = WlShmFormat(0x34325659)
-	WlShmFormatR8                   = WlShmFormat(0x20203852)
-	WlShmFormatR16                  = WlShmFormat(0x20363152)
-	WlShmFormatRg88                 = WlShmFormat(0x38384752)
-	WlShmFormatGr88                 = WlShmFormat(0x38385247)
-	WlShmFormatRg1616               = WlShmFormat(0x32334752)
-	WlShmFormatGr1616               = WlShmFormat(0x32335247)
-	WlShmFormatXrgb16161616f        = WlShmFormat(0x48345258)
-	WlShmFormatXbgr16161616f        = WlShmFormat(0x48344258)
-	WlShmFormatArgb16161616f        = WlShmFormat(0x48345241)
-	WlShmFormatAbgr16161616f        = WlShmFormat(0x48344241)
-	WlShmFormatXyuv8888             = WlShmFormat(0x56555958)
-	WlShmFormatVuy888               = WlShmFormat(0x34325556)
-	WlShmFormatVuy101010            = WlShmFormat(0x30335556)
-	WlShmFormatY210                 = WlShmFormat(0x30313259)
-	WlShmFormatY212                 = WlShmFormat(0x32313259)
-	WlShmFormatY216                 = WlShmFormat(0x36313259)
-	WlShmFormatY410                 = WlShmFormat(0x30313459)
-	WlShmFormatY412                 = WlShmFormat(0x32313459)
-	WlShmFormatY416                 = WlShmFormat(0x36313459)
-	WlShmFormatXvyu2101010          = WlShmFormat(0x30335658)
-	WlShmFormatXvyu1216161616       = WlShmFormat(0x36335658)
-	WlShmFormatXvyu16161616         = WlShmFormat(0x38345658)
-	WlShmFormatY0l0                 = WlShmFormat(0x304c3059)
-	WlShmFormatX0l0                 = WlShmFormat(0x304c3058)
-	WlShmFormatY0l2                 = WlShmFormat(0x324c3059)
-	WlShmFormatX0l2                 = WlShmFormat(0x324c3058)
-	WlShmFormatYuv4208bit           = WlShmFormat(0x38305559)
-	WlShmFormatYuv42010bit          = WlShmFormat(0x30315559)
-	WlShmFormatXrgb8888A8           = WlShmFormat(0x38415258)
-	WlShmFormatXbgr8888A8           = WlShmFormat(0x38414258)
-	WlShmFormatRgbx8888A8           = WlShmFormat(0x38415852)
-	WlShmFormatBgrx8888A8           = WlShmFormat(0x38415842)
-	WlShmFormatRgb888A8             = WlShmFormat(0x38413852)
-	WlShmFormatBgr888A8             = WlShmFormat(0x38413842)
-	WlShmFormatRgb565A8             = WlShmFormat(0x38413552)
-	WlShmFormatBgr565A8             = WlShmFormat(0x38413542)
-	WlShmFormatNv24                 = WlShmFormat(0x3432564e)
-	WlShmFormatNv42                 = WlShmFormat(0x3234564e)
-	WlShmFormatP210                 = WlShmFormat(0x30313250)
-	WlShmFormatP010                 = WlShmFormat(0x30313050)
-	WlShmFormatP012                 = WlShmFormat(0x32313050)
-	WlShmFormatP016                 = WlShmFormat(0x36313050)
-	WlShmFormatAxbxgxrx106106106106 = WlShmFormat(0x30314241)
-	WlShmFormatNv15                 = WlShmFormat(0x3531564e)
-	WlShmFormatQ410                 = WlShmFormat(0x30313451)
-	WlShmFormatQ401                 = WlShmFormat(0x31303451)
-	WlShmFormatXrgb16161616         = WlShmFormat(0x38345258)
-	WlShmFormatXbgr16161616         = WlShmFormat(0x38344258)
-	WlShmFormatArgb16161616         = WlShmFormat(0x38345241)
-	WlShmFormatAbgr16161616         = WlShmFormat(0x38344241)
-	WlShmFormatC1                   = WlShmFormat(0x20203143)
-	WlShmFormatC2                   = WlShmFormat(0x20203243)
-	WlShmFormatC4                   = WlShmFormat(0x20203443)
-	WlShmFormatD1                   = WlShmFormat(0x20203144)
-	WlShmFormatD2                   = WlShmFormat(0x20203244)
-	WlShmFormatD4                   = WlShmFormat(0x20203444)
-	WlShmFormatD8                   = WlShmFormat(0x20203844)
-	WlShmFormatR1                   = WlShmFormat(0x20203152)
-	WlShmFormatR2                   = WlShmFormat(0x20203252)
-	WlShmFormatR4                   = WlShmFormat(0x20203452)
-	WlShmFormatR10                  = WlShmFormat(0x20303152)
-	WlShmFormatR12                  = WlShmFormat(0x20323152)
-	WlShmFormatAvuy8888             = WlShmFormat(0x59555641)
-	WlShmFormatXvuy8888             = WlShmFormat(0x59555658)
-	WlShmFormatP030                 = WlShmFormat(0x30333050)
-	WlShmFormatRgb161616            = WlShmFormat(0x38344752)
-	WlShmFormatBgr161616            = WlShmFormat(0x38344742)
-	WlShmFormatR16f                 = WlShmFormat(0x48202052)
-	WlShmFormatGr1616f              = WlShmFormat(0x48205247)
-	WlShmFormatBgr161616f           = WlShmFormat(0x48524742)
-	WlShmFormatR32f                 = WlShmFormat(0x46202052)
-	WlShmFormatGr3232f              = WlShmFormat(0x46205247)
-	WlShmFormatBgr323232f           = WlShmFormat(0x46524742)
-	WlShmFormatAbgr32323232f        = WlShmFormat(0x46384241)
-	WlShmFormatNv20                 = WlShmFormat(0x3032564e)
-	WlShmFormatNv30                 = WlShmFormat(0x3033564e)
-	WlShmFormatS010                 = WlShmFormat(0x30313053)
-	WlShmFormatS210                 = WlShmFormat(0x30313253)
-	WlShmFormatS410                 = WlShmFormat(0x30313453)
-	WlShmFormatS012                 = WlShmFormat(0x32313053)
-	WlShmFormatS212                 = WlShmFormat(0x32313253)
-	WlShmFormatS412                 = WlShmFormat(0x32313453)
-	WlShmFormatS016                 = WlShmFormat(0x36313053)
-	WlShmFormatS216                 = WlShmFormat(0x36313253)
-	WlShmFormatS416                 = WlShmFormat(0x36313453)
+	WlShmFormatArgb8888             = 0
+	WlShmFormatXrgb8888             = 1
+	WlShmFormatC8                   = 0x20203843
+	WlShmFormatRgb332               = 0x38424752
+	WlShmFormatBgr233               = 0x38524742
+	WlShmFormatXrgb4444             = 0x32315258
+	WlShmFormatXbgr4444             = 0x32314258
+	WlShmFormatRgbx4444             = 0x32315852
+	WlShmFormatBgrx4444             = 0x32315842
+	WlShmFormatArgb4444             = 0x32315241
+	WlShmFormatAbgr4444             = 0x32314241
+	WlShmFormatRgba4444             = 0x32314152
+	WlShmFormatBgra4444             = 0x32314142
+	WlShmFormatXrgb1555             = 0x35315258
+	WlShmFormatXbgr1555             = 0x35314258
+	WlShmFormatRgbx5551             = 0x35315852
+	WlShmFormatBgrx5551             = 0x35315842
+	WlShmFormatArgb1555             = 0x35315241
+	WlShmFormatAbgr1555             = 0x35314241
+	WlShmFormatRgba5551             = 0x35314152
+	WlShmFormatBgra5551             = 0x35314142
+	WlShmFormatRgb565               = 0x36314752
+	WlShmFormatBgr565               = 0x36314742
+	WlShmFormatRgb888               = 0x34324752
+	WlShmFormatBgr888               = 0x34324742
+	WlShmFormatXbgr8888             = 0x34324258
+	WlShmFormatRgbx8888             = 0x34325852
+	WlShmFormatBgrx8888             = 0x34325842
+	WlShmFormatAbgr8888             = 0x34324241
+	WlShmFormatRgba8888             = 0x34324152
+	WlShmFormatBgra8888             = 0x34324142
+	WlShmFormatXrgb2101010          = 0x30335258
+	WlShmFormatXbgr2101010          = 0x30334258
+	WlShmFormatRgbx1010102          = 0x30335852
+	WlShmFormatBgrx1010102          = 0x30335842
+	WlShmFormatArgb2101010          = 0x30335241
+	WlShmFormatAbgr2101010          = 0x30334241
+	WlShmFormatRgba1010102          = 0x30334152
+	WlShmFormatBgra1010102          = 0x30334142
+	WlShmFormatYuyv                 = 0x56595559
+	WlShmFormatYvyu                 = 0x55595659
+	WlShmFormatUyvy                 = 0x59565955
+	WlShmFormatVyuy                 = 0x59555956
+	WlShmFormatAyuv                 = 0x56555941
+	WlShmFormatNv12                 = 0x3231564e
+	WlShmFormatNv21                 = 0x3132564e
+	WlShmFormatNv16                 = 0x3631564e
+	WlShmFormatNv61                 = 0x3136564e
+	WlShmFormatYuv410               = 0x39565559
+	WlShmFormatYvu410               = 0x39555659
+	WlShmFormatYuv411               = 0x31315559
+	WlShmFormatYvu411               = 0x31315659
+	WlShmFormatYuv420               = 0x32315559
+	WlShmFormatYvu420               = 0x32315659
+	WlShmFormatYuv422               = 0x36315559
+	WlShmFormatYvu422               = 0x36315659
+	WlShmFormatYuv444               = 0x34325559
+	WlShmFormatYvu444               = 0x34325659
+	WlShmFormatR8                   = 0x20203852
+	WlShmFormatR16                  = 0x20363152
+	WlShmFormatRg88                 = 0x38384752
+	WlShmFormatGr88                 = 0x38385247
+	WlShmFormatRg1616               = 0x32334752
+	WlShmFormatGr1616               = 0x32335247
+	WlShmFormatXrgb16161616f        = 0x48345258
+	WlShmFormatXbgr16161616f        = 0x48344258
+	WlShmFormatArgb16161616f        = 0x48345241
+	WlShmFormatAbgr16161616f        = 0x48344241
+	WlShmFormatXyuv8888             = 0x56555958
+	WlShmFormatVuy888               = 0x34325556
+	WlShmFormatVuy101010            = 0x30335556
+	WlShmFormatY210                 = 0x30313259
+	WlShmFormatY212                 = 0x32313259
+	WlShmFormatY216                 = 0x36313259
+	WlShmFormatY410                 = 0x30313459
+	WlShmFormatY412                 = 0x32313459
+	WlShmFormatY416                 = 0x36313459
+	WlShmFormatXvyu2101010          = 0x30335658
+	WlShmFormatXvyu1216161616       = 0x36335658
+	WlShmFormatXvyu16161616         = 0x38345658
+	WlShmFormatY0l0                 = 0x304c3059
+	WlShmFormatX0l0                 = 0x304c3058
+	WlShmFormatY0l2                 = 0x324c3059
+	WlShmFormatX0l2                 = 0x324c3058
+	WlShmFormatYuv4208bit           = 0x38305559
+	WlShmFormatYuv42010bit          = 0x30315559
+	WlShmFormatXrgb8888A8           = 0x38415258
+	WlShmFormatXbgr8888A8           = 0x38414258
+	WlShmFormatRgbx8888A8           = 0x38415852
+	WlShmFormatBgrx8888A8           = 0x38415842
+	WlShmFormatRgb888A8             = 0x38413852
+	WlShmFormatBgr888A8             = 0x38413842
+	WlShmFormatRgb565A8             = 0x38413552
+	WlShmFormatBgr565A8             = 0x38413542
+	WlShmFormatNv24                 = 0x3432564e
+	WlShmFormatNv42                 = 0x3234564e
+	WlShmFormatP210                 = 0x30313250
+	WlShmFormatP010                 = 0x30313050
+	WlShmFormatP012                 = 0x32313050
+	WlShmFormatP016                 = 0x36313050
+	WlShmFormatAxbxgxrx106106106106 = 0x30314241
+	WlShmFormatNv15                 = 0x3531564e
+	WlShmFormatQ410                 = 0x30313451
+	WlShmFormatQ401                 = 0x31303451
+	WlShmFormatXrgb16161616         = 0x38345258
+	WlShmFormatXbgr16161616         = 0x38344258
+	WlShmFormatArgb16161616         = 0x38345241
+	WlShmFormatAbgr16161616         = 0x38344241
+	WlShmFormatC1                   = 0x20203143
+	WlShmFormatC2                   = 0x20203243
+	WlShmFormatC4                   = 0x20203443
+	WlShmFormatD1                   = 0x20203144
+	WlShmFormatD2                   = 0x20203244
+	WlShmFormatD4                   = 0x20203444
+	WlShmFormatD8                   = 0x20203844
+	WlShmFormatR1                   = 0x20203152
+	WlShmFormatR2                   = 0x20203252
+	WlShmFormatR4                   = 0x20203452
+	WlShmFormatR10                  = 0x20303152
+	WlShmFormatR12                  = 0x20323152
+	WlShmFormatAvuy8888             = 0x59555641
+	WlShmFormatXvuy8888             = 0x59555658
+	WlShmFormatP030                 = 0x30333050
+	WlShmFormatRgb161616            = 0x38344752
+	WlShmFormatBgr161616            = 0x38344742
+	WlShmFormatR16f                 = 0x48202052
+	WlShmFormatGr1616f              = 0x48205247
+	WlShmFormatBgr161616f           = 0x48524742
+	WlShmFormatR32f                 = 0x46202052
+	WlShmFormatGr3232f              = 0x46205247
+	WlShmFormatBgr323232f           = 0x46524742
+	WlShmFormatAbgr32323232f        = 0x46384241
+	WlShmFormatNv20                 = 0x3032564e
+	WlShmFormatNv30                 = 0x3033564e
+	WlShmFormatS010                 = 0x30313053
+	WlShmFormatS210                 = 0x30313253
+	WlShmFormatS410                 = 0x30313453
+	WlShmFormatS012                 = 0x32313053
+	WlShmFormatS212                 = 0x32313253
+	WlShmFormatS412                 = 0x32313453
+	WlShmFormatS016                 = 0x36313053
+	WlShmFormatS216                 = 0x36313253
+	WlShmFormatS416                 = 0x36313453
 )
 
 /*
@@ -1282,13 +1276,11 @@ var interfaceWlDataOffer = raw.Interface{
 	ProcessEventFn: processEventWlDataOffer,
 }
 
-type WlDataOfferError int
-
 const (
-	WlDataOfferErrorInvalidFinish     = WlDataOfferError(0)
-	WlDataOfferErrorInvalidActionMask = WlDataOfferError(1)
-	WlDataOfferErrorInvalidAction     = WlDataOfferError(2)
-	WlDataOfferErrorInvalidOffer      = WlDataOfferError(3)
+	WlDataOfferErrorInvalidFinish     = 0
+	WlDataOfferErrorInvalidActionMask = 1
+	WlDataOfferErrorInvalidAction     = 2
+	WlDataOfferErrorInvalidOffer      = 3
 )
 
 /*
@@ -1608,11 +1600,9 @@ var interfaceWlDataSource = raw.Interface{
 	ProcessEventFn: processEventWlDataSource,
 }
 
-type WlDataSourceError int
-
 const (
-	WlDataSourceErrorInvalidActionMask = WlDataSourceError(0)
-	WlDataSourceErrorInvalidSource     = WlDataSourceError(1)
+	WlDataSourceErrorInvalidActionMask = 0
+	WlDataSourceErrorInvalidSource     = 1
 )
 
 /*
@@ -1961,11 +1951,9 @@ var interfaceWlDataDevice = raw.Interface{
 	ProcessEventFn: processEventWlDataDevice,
 }
 
-type WlDataDeviceError int
-
 const (
-	WlDataDeviceErrorRole       = WlDataDeviceError(0)
-	WlDataDeviceErrorUsedSource = WlDataDeviceError(1)
+	WlDataDeviceErrorRole       = 0
+	WlDataDeviceErrorUsedSource = 1
 )
 
 /*
@@ -2070,13 +2058,11 @@ var interfaceWlDataDeviceManager = raw.Interface{
 	or drags initiated with other buttons than BTN_LEFT to specific
 	actions (e.g. "ask").
 */
-type WlDataDeviceManagerDndAction int
-
 const (
-	WlDataDeviceManagerDndActionNone = WlDataDeviceManagerDndAction(0)
-	WlDataDeviceManagerDndActionCopy = WlDataDeviceManagerDndAction(1)
-	WlDataDeviceManagerDndActionMove = WlDataDeviceManagerDndAction(2)
-	WlDataDeviceManagerDndActionAsk  = WlDataDeviceManagerDndAction(4)
+	WlDataDeviceManagerDndActionNone = 0
+	WlDataDeviceManagerDndActionCopy = 1
+	WlDataDeviceManagerDndActionMove = 2
+	WlDataDeviceManagerDndActionAsk  = 4
 )
 
 /*
@@ -2138,10 +2124,8 @@ var interfaceWlShell = raw.Interface{
 	ProcessEventFn: processEventWlShell,
 }
 
-type WlShellError int
-
 const (
-	WlShellErrorRole = WlShellError(0)
+	WlShellErrorRole = 0
 )
 
 /*
@@ -2550,28 +2534,24 @@ var interfaceWlShellSurface = raw.Interface{
 	use this information to adapt its behavior, e.g. choose
 	an appropriate cursor image.
 */
-type WlShellSurfaceResize int
-
 const (
-	WlShellSurfaceResizeNone        = WlShellSurfaceResize(0)
-	WlShellSurfaceResizeTop         = WlShellSurfaceResize(1)
-	WlShellSurfaceResizeBottom      = WlShellSurfaceResize(2)
-	WlShellSurfaceResizeLeft        = WlShellSurfaceResize(4)
-	WlShellSurfaceResizeTopLeft     = WlShellSurfaceResize(5)
-	WlShellSurfaceResizeBottomLeft  = WlShellSurfaceResize(6)
-	WlShellSurfaceResizeRight       = WlShellSurfaceResize(8)
-	WlShellSurfaceResizeTopRight    = WlShellSurfaceResize(9)
-	WlShellSurfaceResizeBottomRight = WlShellSurfaceResize(10)
+	WlShellSurfaceResizeNone        = 0
+	WlShellSurfaceResizeTop         = 1
+	WlShellSurfaceResizeBottom      = 2
+	WlShellSurfaceResizeLeft        = 4
+	WlShellSurfaceResizeTopLeft     = 5
+	WlShellSurfaceResizeBottomLeft  = 6
+	WlShellSurfaceResizeRight       = 8
+	WlShellSurfaceResizeTopRight    = 9
+	WlShellSurfaceResizeBottomRight = 10
 )
 
 /*
 	These flags specify details of the expected behaviour
 	of transient surfaces. Used in the set_transient request.
 */
-type WlShellSurfaceTransient int
-
 const (
-	WlShellSurfaceTransientInactive = WlShellSurfaceTransient(0x1)
+	WlShellSurfaceTransientInactive = 0x1
 )
 
 /*
@@ -2579,13 +2559,11 @@ const (
 	between the dimensions of the surface and the dimensions of the
 	output. The compositor is free to ignore this parameter.
 */
-type WlShellSurfaceFullscreenMethod int
-
 const (
-	WlShellSurfaceFullscreenMethodDefault = WlShellSurfaceFullscreenMethod(0)
-	WlShellSurfaceFullscreenMethodScale   = WlShellSurfaceFullscreenMethod(1)
-	WlShellSurfaceFullscreenMethodDriver  = WlShellSurfaceFullscreenMethod(2)
-	WlShellSurfaceFullscreenMethodFill    = WlShellSurfaceFullscreenMethod(3)
+	WlShellSurfaceFullscreenMethodDefault = 0
+	WlShellSurfaceFullscreenMethodScale   = 1
+	WlShellSurfaceFullscreenMethodDriver  = 2
+	WlShellSurfaceFullscreenMethodFill    = 3
 )
 
 /*
@@ -3275,14 +3253,12 @@ var interfaceWlSurface = raw.Interface{
 /*
 	These errors can be emitted in response to wl_surface requests.
 */
-type WlSurfaceError int
-
 const (
-	WlSurfaceErrorInvalidScale      = WlSurfaceError(0)
-	WlSurfaceErrorInvalidTransform  = WlSurfaceError(1)
-	WlSurfaceErrorInvalidSize       = WlSurfaceError(2)
-	WlSurfaceErrorInvalidOffset     = WlSurfaceError(3)
-	WlSurfaceErrorDefunctRoleObject = WlSurfaceError(4)
+	WlSurfaceErrorInvalidScale      = 0
+	WlSurfaceErrorInvalidTransform  = 1
+	WlSurfaceErrorInvalidSize       = 2
+	WlSurfaceErrorInvalidOffset     = 3
+	WlSurfaceErrorDefunctRoleObject = 4
 )
 
 /*
@@ -3501,21 +3477,17 @@ var interfaceWlSeat = raw.Interface{
 	This is a bitmask of capabilities this seat has; if a member is
 	set, then it is present on the seat.
 */
-type WlSeatCapability int
-
 const (
-	WlSeatCapabilityPointer  = WlSeatCapability(1)
-	WlSeatCapabilityKeyboard = WlSeatCapability(2)
-	WlSeatCapabilityTouch    = WlSeatCapability(4)
+	WlSeatCapabilityPointer  = 1
+	WlSeatCapabilityKeyboard = 2
+	WlSeatCapabilityTouch    = 4
 )
 
 /*
 	These errors can be emitted in response to wl_seat requests.
 */
-type WlSeatError int
-
 const (
-	WlSeatErrorMissingCapability = WlSeatError(0)
+	WlSeatErrorMissingCapability = 0
 )
 
 /*
@@ -4201,31 +4173,25 @@ var interfaceWlPointer = raw.Interface{
 	ProcessEventFn: processEventWlPointer,
 }
 
-type WlPointerError int
-
 const (
-	WlPointerErrorRole = WlPointerError(0)
+	WlPointerErrorRole = 0
 )
 
 /*
 	Describes the physical state of a button that produced the button
 	event.
 */
-type WlPointerButtonState int
-
 const (
-	WlPointerButtonStateReleased = WlPointerButtonState(0)
-	WlPointerButtonStatePressed  = WlPointerButtonState(1)
+	WlPointerButtonStateReleased = 0
+	WlPointerButtonStatePressed  = 1
 )
 
 /*
 	Describes the axis types of scroll events.
 */
-type WlPointerAxis int
-
 const (
-	WlPointerAxisVerticalScroll   = WlPointerAxis(0)
-	WlPointerAxisHorizontalScroll = WlPointerAxis(1)
+	WlPointerAxisVerticalScroll   = 0
+	WlPointerAxisHorizontalScroll = 1
 )
 
 /*
@@ -4246,24 +4212,20 @@ const (
 	wheel but the scroll event is not caused by a rotation but a
 	(usually sideways) tilt of the wheel.
 */
-type WlPointerAxisSource int
-
 const (
-	WlPointerAxisSourceWheel      = WlPointerAxisSource(0)
-	WlPointerAxisSourceFinger     = WlPointerAxisSource(1)
-	WlPointerAxisSourceContinuous = WlPointerAxisSource(2)
-	WlPointerAxisSourceWheelTilt  = WlPointerAxisSource(3)
+	WlPointerAxisSourceWheel      = 0
+	WlPointerAxisSourceFinger     = 1
+	WlPointerAxisSourceContinuous = 2
+	WlPointerAxisSourceWheelTilt  = 3
 )
 
 /*
 	This specifies the direction of the physical motion that caused a
 	wl_pointer.axis event, relative to the wl_pointer.axis direction.
 */
-type WlPointerAxisRelativeDirection int
-
 const (
-	WlPointerAxisRelativeDirectionIdentical = WlPointerAxisRelativeDirection(0)
-	WlPointerAxisRelativeDirectionInverted  = WlPointerAxisRelativeDirection(1)
+	WlPointerAxisRelativeDirectionIdentical = 0
+	WlPointerAxisRelativeDirectionInverted  = 1
 )
 
 /*
@@ -4627,11 +4589,9 @@ var interfaceWlKeyboard = raw.Interface{
 	This specifies the format of the keymap provided to the
 	client with the wl_keyboard.keymap event.
 */
-type WlKeyboardKeymapFormat int
-
 const (
-	WlKeyboardKeymapFormatNoKeymap = WlKeyboardKeymapFormat(0)
-	WlKeyboardKeymapFormatXkbV1    = WlKeyboardKeymapFormat(1)
+	WlKeyboardKeymapFormatNoKeymap = 0
+	WlKeyboardKeymapFormatXkbV1    = 1
 )
 
 /*
@@ -4645,12 +4605,10 @@ const (
 	state and before entering the released state. This event may be
 	generated multiple times while the key is down.
 */
-type WlKeyboardKeyState int
-
 const (
-	WlKeyboardKeyStateReleased = WlKeyboardKeyState(0)
-	WlKeyboardKeyStatePressed  = WlKeyboardKeyState(1)
-	WlKeyboardKeyStateRepeated = WlKeyboardKeyState(2)
+	WlKeyboardKeyStateReleased = 0
+	WlKeyboardKeyStatePressed  = 1
+	WlKeyboardKeyStateRepeated = 2
 )
 
 /*
@@ -5397,15 +5355,13 @@ var interfaceWlOutput = raw.Interface{
 	This enumeration describes how the physical
 	pixels on an output are laid out.
 */
-type WlOutputSubpixel int
-
 const (
-	WlOutputSubpixelUnknown       = WlOutputSubpixel(0)
-	WlOutputSubpixelNone          = WlOutputSubpixel(1)
-	WlOutputSubpixelHorizontalRgb = WlOutputSubpixel(2)
-	WlOutputSubpixelHorizontalBgr = WlOutputSubpixel(3)
-	WlOutputSubpixelVerticalRgb   = WlOutputSubpixel(4)
-	WlOutputSubpixelVerticalBgr   = WlOutputSubpixel(5)
+	WlOutputSubpixelUnknown       = 0
+	WlOutputSubpixelNone          = 1
+	WlOutputSubpixelHorizontalRgb = 2
+	WlOutputSubpixelHorizontalBgr = 3
+	WlOutputSubpixelVerticalRgb   = 4
+	WlOutputSubpixelVerticalBgr   = 5
 )
 
 /*
@@ -5420,28 +5376,24 @@ const (
 	compositor will still be able to scan out directly from client
 	surfaces.
 */
-type WlOutputTransform int
-
 const (
-	WlOutputTransformNormal     = WlOutputTransform(0)
-	WlOutputTransform90         = WlOutputTransform(1)
-	WlOutputTransform180        = WlOutputTransform(2)
-	WlOutputTransform270        = WlOutputTransform(3)
-	WlOutputTransformFlipped    = WlOutputTransform(4)
-	WlOutputTransformFlipped90  = WlOutputTransform(5)
-	WlOutputTransformFlipped180 = WlOutputTransform(6)
-	WlOutputTransformFlipped270 = WlOutputTransform(7)
+	WlOutputTransformNormal     = 0
+	WlOutputTransform90         = 1
+	WlOutputTransform180        = 2
+	WlOutputTransform270        = 3
+	WlOutputTransformFlipped    = 4
+	WlOutputTransformFlipped90  = 5
+	WlOutputTransformFlipped180 = 6
+	WlOutputTransformFlipped270 = 7
 )
 
 /*
 	These flags describe properties of an output mode.
 	They are used in the flags bitfield of the mode event.
 */
-type WlOutputMode int
-
 const (
-	WlOutputModeCurrent   = WlOutputMode(0x1)
-	WlOutputModePreferred = WlOutputMode(0x2)
+	WlOutputModeCurrent   = 0x1
+	WlOutputModePreferred = 0x2
 )
 
 /*
@@ -5628,11 +5580,9 @@ var interfaceWlSubcompositor = raw.Interface{
 	ProcessEventFn: processEventWlSubcompositor,
 }
 
-type WlSubcompositorError int
-
 const (
-	WlSubcompositorErrorBadSurface = WlSubcompositorError(0)
-	WlSubcompositorErrorBadParent  = WlSubcompositorError(1)
+	WlSubcompositorErrorBadSurface = 0
+	WlSubcompositorErrorBadParent  = 1
 )
 
 /*
@@ -5826,10 +5776,8 @@ var interfaceWlSubsurface = raw.Interface{
 	ProcessEventFn: processEventWlSubsurface,
 }
 
-type WlSubsurfaceError int
-
 const (
-	WlSubsurfaceErrorBadSurface = WlSubsurfaceError(0)
+	WlSubsurfaceErrorBadSurface = 0
 )
 
 /*
