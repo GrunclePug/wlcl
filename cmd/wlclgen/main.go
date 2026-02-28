@@ -347,6 +347,9 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 		writeProcessEvent(w, iface)
 		writeLnf(w, ``)
 
+		writeLnf(w, `const %sName = %q`, iface.ident, iface.Name)
+		writeLnf(w, ``)
+
 		writeLnf(w, "var interface%s = raw.Interface{", iface.ident)
 		writeLnf(w, `Name: %q,`, iface.Name)
 

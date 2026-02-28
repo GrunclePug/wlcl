@@ -114,6 +114,8 @@ func processEventWpSinglePixelBufferManagerV1(o *raw.Object, op uint16, args []b
 	}
 }
 
+const WpSinglePixelBufferManagerV1Name = "wp_single_pixel_buffer_manager_v1"
+
 var interfaceWpSinglePixelBufferManagerV1 = raw.Interface{
 	Name:           "wp_single_pixel_buffer_manager_v1",
 	Requests:       []string{"destroy", "create_u32_rgba_buffer"},
@@ -203,6 +205,8 @@ func processEventWpViewporter(o *raw.Object, op uint16, args []byte, fds []int) 
 		return nil, fmt.Errorf("wp_viewporter: invalid event opcode %d", op)
 	}
 }
+
+const WpViewporterName = "wp_viewporter"
 
 var interfaceWpViewporter = raw.Interface{
 	Name:           "wp_viewporter",
@@ -353,6 +357,8 @@ func processEventWpViewport(o *raw.Object, op uint16, args []byte, fds []int) (r
 		return nil, fmt.Errorf("wp_viewport: invalid event opcode %d", op)
 	}
 }
+
+const WpViewportName = "wp_viewport"
 
 var interfaceWpViewport = raw.Interface{
 	Name:           "wp_viewport",
@@ -539,6 +545,8 @@ func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (ra
 	}
 }
 
+const WlDisplayName = "wl_display"
+
 var interfaceWlDisplay = raw.Interface{
 	Name:           "wl_display",
 	Requests:       []string{"sync", "get_registry"},
@@ -693,6 +701,8 @@ func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (r
 	}
 }
 
+const WlRegistryName = "wl_registry"
+
 var interfaceWlRegistry = raw.Interface{
 	Name:           "wl_registry",
 	Requests:       []string{"bind"},
@@ -760,6 +770,8 @@ func processEventWlCallback(o *raw.Object, op uint16, args []byte, fds []int) (r
 	}
 }
 
+const WlCallbackName = "wl_callback"
+
 var interfaceWlCallback = raw.Interface{
 	Name:           "wl_callback",
 	Requests:       []string{},
@@ -821,6 +833,8 @@ func processEventWlCompositor(o *raw.Object, op uint16, args []byte, fds []int) 
 		return nil, fmt.Errorf("wl_compositor: invalid event opcode %d", op)
 	}
 }
+
+const WlCompositorName = "wl_compositor"
 
 var interfaceWlCompositor = raw.Interface{
 	Name:           "wl_compositor",
@@ -926,6 +940,8 @@ func processEventWlShmPool(o *raw.Object, op uint16, args []byte, fds []int) (ra
 	}
 }
 
+const WlShmPoolName = "wl_shm_pool"
+
 var interfaceWlShmPool = raw.Interface{
 	Name:           "wl_shm_pool",
 	Requests:       []string{"create_buffer", "destroy", "resize"},
@@ -1030,6 +1046,8 @@ func processEventWlShm(o *raw.Object, op uint16, args []byte, fds []int) (raw.Di
 		return nil, fmt.Errorf("wl_shm: invalid event opcode %d", op)
 	}
 }
+
+const WlShmName = "wl_shm"
 
 var interfaceWlShm = raw.Interface{
 	Name:           "wl_shm",
@@ -1291,6 +1309,8 @@ func processEventWlBuffer(o *raw.Object, op uint16, args []byte, fds []int) (raw
 		return nil, fmt.Errorf("wl_buffer: invalid event opcode %d", op)
 	}
 }
+
+const WlBufferName = "wl_buffer"
 
 var interfaceWlBuffer = raw.Interface{
 	Name:           "wl_buffer",
@@ -1582,6 +1602,8 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 		return nil, fmt.Errorf("wl_data_offer: invalid event opcode %d", op)
 	}
 }
+
+const WlDataOfferName = "wl_data_offer"
 
 var interfaceWlDataOffer = raw.Interface{
 	Name:           "wl_data_offer",
@@ -1889,6 +1911,8 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 		return nil, fmt.Errorf("wl_data_source: invalid event opcode %d", op)
 	}
 }
+
+const WlDataSourceName = "wl_data_source"
 
 var interfaceWlDataSource = raw.Interface{
 	Name:           "wl_data_source",
@@ -2224,6 +2248,8 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 	}
 }
 
+const WlDataDeviceName = "wl_data_device"
+
 var interfaceWlDataDevice = raw.Interface{
 	Name:           "wl_data_device",
 	Requests:       []string{"start_drag", "set_selection", "release"},
@@ -2300,6 +2326,8 @@ func processEventWlDataDeviceManager(o *raw.Object, op uint16, args []byte, fds 
 		return nil, fmt.Errorf("wl_data_device_manager: invalid event opcode %d", op)
 	}
 }
+
+const WlDataDeviceManagerName = "wl_data_device_manager"
 
 var interfaceWlDataDeviceManager = raw.Interface{
 	Name:           "wl_data_device_manager",
@@ -2390,6 +2418,8 @@ func processEventWlShell(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 		return nil, fmt.Errorf("wl_shell: invalid event opcode %d", op)
 	}
 }
+
+const WlShellName = "wl_shell"
 
 var interfaceWlShell = raw.Interface{
 	Name:           "wl_shell",
@@ -2769,6 +2799,8 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 		return nil, fmt.Errorf("wl_shell_surface: invalid event opcode %d", op)
 	}
 }
+
+const WlShellSurfaceName = "wl_shell_surface"
 
 var interfaceWlShellSurface = raw.Interface{
 	Name:           "wl_shell_surface",
@@ -3459,6 +3491,8 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 	}
 }
 
+const WlSurfaceName = "wl_surface"
+
 var interfaceWlSurface = raw.Interface{
 	Name:           "wl_surface",
 	Requests:       []string{"destroy", "attach", "damage", "frame", "set_opaque_region", "set_input_region", "commit", "set_buffer_transform", "set_buffer_scale", "damage_buffer", "offset"},
@@ -3670,6 +3704,8 @@ func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.D
 		return nil, fmt.Errorf("wl_seat: invalid event opcode %d", op)
 	}
 }
+
+const WlSeatName = "wl_seat"
 
 var interfaceWlSeat = raw.Interface{
 	Name:           "wl_seat",
@@ -4344,6 +4380,8 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 	}
 }
 
+const WlPointerName = "wl_pointer"
+
 var interfaceWlPointer = raw.Interface{
 	Name:           "wl_pointer",
 	Requests:       []string{"set_cursor", "release"},
@@ -4739,6 +4777,8 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 	}
 }
 
+const WlKeyboardName = "wl_keyboard"
+
 var interfaceWlKeyboard = raw.Interface{
 	Name:           "wl_keyboard",
 	Requests:       []string{"release"},
@@ -5113,6 +5153,8 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 	}
 }
 
+const WlTouchName = "wl_touch"
+
 var interfaceWlTouch = raw.Interface{
 	Name:           "wl_touch",
 	Requests:       []string{"release"},
@@ -5479,6 +5521,8 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 	}
 }
 
+const WlOutputName = "wl_output"
+
 var interfaceWlOutput = raw.Interface{
 	Name:           "wl_output",
 	Requests:       []string{"release"},
@@ -5596,6 +5640,8 @@ func processEventWlRegion(o *raw.Object, op uint16, args []byte, fds []int) (raw
 	}
 }
 
+const WlRegionName = "wl_region"
+
 var interfaceWlRegion = raw.Interface{
 	Name:           "wl_region",
 	Requests:       []string{"destroy", "add", "subtract"},
@@ -5695,6 +5741,8 @@ func processEventWlSubcompositor(o *raw.Object, op uint16, args []byte, fds []in
 		return nil, fmt.Errorf("wl_subcompositor: invalid event opcode %d", op)
 	}
 }
+
+const WlSubcompositorName = "wl_subcompositor"
 
 var interfaceWlSubcompositor = raw.Interface{
 	Name:           "wl_subcompositor",
@@ -5881,6 +5929,8 @@ func processEventWlSubsurface(o *raw.Object, op uint16, args []byte, fds []int) 
 	}
 }
 
+const WlSubsurfaceName = "wl_subsurface"
+
 var interfaceWlSubsurface = raw.Interface{
 	Name:           "wl_subsurface",
 	Requests:       []string{"destroy", "set_position", "place_above", "place_below", "set_sync", "set_desync"},
@@ -5949,6 +5999,8 @@ func processEventWlFixes(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 		return nil, fmt.Errorf("wl_fixes: invalid event opcode %d", op)
 	}
 }
+
+const WlFixesName = "wl_fixes"
 
 var interfaceWlFixes = raw.Interface{
 	Name:           "wl_fixes",
@@ -6122,6 +6174,8 @@ func processEventXdgWmBase(o *raw.Object, op uint16, args []byte, fds []int) (ra
 		return nil, fmt.Errorf("xdg_wm_base: invalid event opcode %d", op)
 	}
 }
+
+const XdgWmBaseName = "xdg_wm_base"
 
 var interfaceXdgWmBase = raw.Interface{
 	Name:           "xdg_wm_base",
@@ -6367,6 +6421,8 @@ func processEventXdgPositioner(o *raw.Object, op uint16, args []byte, fds []int)
 		return nil, fmt.Errorf("xdg_positioner: invalid event opcode %d", op)
 	}
 }
+
+const XdgPositionerName = "xdg_positioner"
 
 var interfaceXdgPositioner = raw.Interface{
 	Name:           "xdg_positioner",
@@ -6733,6 +6789,8 @@ func processEventXdgSurface(o *raw.Object, op uint16, args []byte, fds []int) (r
 		return nil, fmt.Errorf("xdg_surface: invalid event opcode %d", op)
 	}
 }
+
+const XdgSurfaceName = "xdg_surface"
 
 var interfaceXdgSurface = raw.Interface{
 	Name:           "xdg_surface",
@@ -7391,6 +7449,8 @@ func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (
 	}
 }
 
+const XdgToplevelName = "xdg_toplevel"
+
 var interfaceXdgToplevel = raw.Interface{
 	Name:           "xdg_toplevel",
 	Requests:       []string{"destroy", "set_parent", "set_title", "set_app_id", "show_window_menu", "move", "resize", "set_max_size", "set_min_size", "set_maximized", "unset_maximized", "set_fullscreen", "unset_fullscreen", "set_minimized"},
@@ -7768,6 +7828,8 @@ func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw
 		return nil, fmt.Errorf("xdg_popup: invalid event opcode %d", op)
 	}
 }
+
+const XdgPopupName = "xdg_popup"
 
 var interfaceXdgPopup = raw.Interface{
 	Name:           "xdg_popup",

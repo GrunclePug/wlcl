@@ -36,13 +36,13 @@ type ClientRegistryData struct {
 
 func (c ClientRegistryData) HandleGlobal(ctx context.Context, name uint32, iface string, version uint32) {
 	switch iface {
-	case "wl_compositor":
+	case proto.WlCompositorName:
 		c.Compositor = proto.As[proto.WlCompositor](c.Registry.Bind(name, iface, 1))
-	case "xdg_wm_base":
+	case proto.XdgWmBaseName:
 		c.XdgWmBase = proto.As[proto.XdgWmBase](c.Registry.Bind(name, iface, 1))
-	case "wp_viewporter":
+	case proto.WpViewporterName:
 		c.Viewporter = proto.As[proto.WpViewporter](c.Registry.Bind(name, iface, 1))
-	case "wp_single_pixel_buffer_manager_v1":
+	case proto.WpSinglePixelBufferManagerV1Name:
 		c.SinglePixelBufferManager = proto.As[proto.WpSinglePixelBufferManagerV1](c.Registry.Bind(name, iface, 1))
 	}
 }
