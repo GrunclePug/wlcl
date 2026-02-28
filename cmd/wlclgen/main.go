@@ -35,7 +35,7 @@ func writeHeader(w *bytes.Buffer, pkgName string) {
 
 func writeRequests(w *bytes.Buffer, iface *Interface) {
 	for op, request := range iface.Requests {
-		writeDescription(w, request.Description)
+		writeText(w, request.Description)
 		writef(w, `func (o_ %s) %s(`, iface.ident, request.ident)
 
 		for _, arg := range request.Args {
@@ -182,7 +182,7 @@ func writeData(w *bytes.Buffer, iface *Interface) {
 	writeLnf(w, `type %sData interface{`, iface.ident)
 
 	for _, event := range iface.Events {
-		writeDescription(w, event.Description)
+		writeText(w, event.Description)
 
 		writef(w, `Handle%s(ctx context.Context, `, event.ident)
 		for _, arg := range event.Args {
@@ -315,13 +315,11 @@ func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 }
 
 func writeProtocol(w *bytes.Buffer, p *Protocol) {
-	writeLnf(w, `/*`)
-	writeLnf(w, `%s`, p.Copyright)
-	writeLnf(w, `*/`)
+	writeText(w, p.Copyright)
 	writeLnf(w, ``)
 
 	for _, iface := range p.Interfaces {
-		writeDescription(w, iface.Description)
+		writeText(w, iface.Description)
 		writeLnf(w, `type %s struct { _ raw.Marker[%s]; raw *raw.Object }`, iface.ident, iface.ident)
 		writeLnf(w, ``)
 
@@ -381,10 +379,10 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 		writeLnf(w, ``)
 
 		for _, enum := range iface.Enums {
-			writeDescription(w, enum.Description)
+			writeText(w, enum.Description)
 			writeLnf(w, `const (`)
 			for _, entry := range enum.Entries {
-				writeDescription(w, entry.Description)
+				writeText(w, entry.Description)
 				writeLnf(w, `%s%s%s = %s`, iface.ident, enum.ident, entry.ident, entry.Value)
 			}
 			writeLnf(w, `)`)
