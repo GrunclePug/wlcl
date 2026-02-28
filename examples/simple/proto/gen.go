@@ -69,13 +69,12 @@ func (o WlDisplay) SetUserData(v WlDisplayData) { o.raw.SetUserData(v) }
 // attempt to use it after that point.
 //
 // The callback_data passed in the callback is undefined and should be ignored.
-func (o_ WlDisplay) Sync() WlCallback {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlDisplay) Sync() WlCallback {
+	conn := o.raw.Conn()
 	var callback *raw.Object
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
-		callback, args = conn.MarshalNewID(args, &interfaceWlCallback, o.Version())
+		callback, args = conn.MarshalNewID(args, &interfaceWlCallback, o.raw.Version())
 		return
 	})
 	return As[WlCallback](callback)
@@ -90,13 +89,12 @@ func (o_ WlDisplay) Sync() WlCallback {
 // client disconnects, not when the client side proxy is destroyed.
 // Therefore, clients should invoke get_registry as infrequently as
 // possible to avoid wasting memory.
-func (o_ WlDisplay) GetRegistry() WlRegistry {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlDisplay) GetRegistry() WlRegistry {
+	conn := o.raw.Conn()
 	var registry *raw.Object
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
-		registry, args = conn.MarshalNewID(args, &interfaceWlRegistry, o.Version())
+		registry, args = conn.MarshalNewID(args, &interfaceWlRegistry, o.raw.Version())
 		return
 	})
 	return As[WlRegistry](registry)
@@ -242,11 +240,10 @@ func (o WlRegistry) SetUserData(v WlRegistryData) { o.raw.SetUserData(v) }
 
 // Binds a new, client-created object to the server using the
 // specified name as the identifier.
-func (o_ WlRegistry) Bind(name uint32, idInterface string, idVersion uint32) *raw.Object {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlRegistry) Bind(name uint32, idInterface string, idVersion uint32) *raw.Object {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, paddedSize(len(idInterface)+1)+16)
 		args = conn.MarshalUint(args, name)
 		id, args = conn.MarshalNewIDUnknown(args, idInterface, idVersion)
@@ -440,26 +437,24 @@ func (o WlCompositor) UserData() WlCompositorData { return o.raw.UserData().(WlC
 func (o WlCompositor) SetUserData(v WlCompositorData) { o.raw.SetUserData(v) }
 
 // Ask the compositor to create a new surface.
-func (o_ WlCompositor) CreateSurface() WlSurface {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlCompositor) CreateSurface() WlSurface {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
-		id, args = conn.MarshalNewID(args, &interfaceWlSurface, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlSurface, o.raw.Version())
 		return
 	})
 	return As[WlSurface](id)
 }
 
 // Ask the compositor to create a new region.
-func (o_ WlCompositor) CreateRegion() WlRegion {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlCompositor) CreateRegion() WlRegion {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
-		id, args = conn.MarshalNewID(args, &interfaceWlRegion, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlRegion, o.raw.Version())
 		return
 	})
 	return As[WlRegion](id)
@@ -518,13 +513,12 @@ func (o WlShmPool) SetUserData(v WlShmPoolData) { o.raw.SetUserData(v) }
 // A buffer will keep a reference to the pool it was created from
 // so it is valid to destroy the pool immediately after creating
 // a buffer from it.
-func (o_ WlShmPool) CreateBuffer(offset int32, width int32, height int32, stride int32, format uint32) WlBuffer {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlShmPool) CreateBuffer(offset int32, width int32, height int32, stride int32, format uint32) WlBuffer {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 24)
-		id, args = conn.MarshalNewID(args, &interfaceWlBuffer, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlBuffer, o.raw.Version())
 		args = conn.MarshalInt(args, offset)
 		args = conn.MarshalInt(args, width)
 		args = conn.MarshalInt(args, height)
@@ -540,11 +534,10 @@ func (o_ WlShmPool) CreateBuffer(offset int32, width int32, height int32, stride
 // The mmapped memory will be released when all
 // buffers that have been created from this pool
 // are gone.
-func (o_ WlShmPool) Destroy() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlShmPool) Destroy() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -560,10 +553,9 @@ func (o_ WlShmPool) Destroy() {
 // file descriptor passed at creation time. It is the client's
 // responsibility to ensure that the file is at least as big as
 // the new pool size.
-func (o_ WlShmPool) Resize(size int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 2, func() (args []byte, fds []int) {
+func (o WlShmPool) Resize(size int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 2, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalInt(args, size)
 		return
@@ -620,14 +612,13 @@ func (o WlShm) SetUserData(v WlShmData) { o.raw.SetUserData(v) }
 // The pool can be used to create shared memory based buffer
 // objects.  The server will mmap size bytes of the passed file
 // descriptor, to use as backing memory for the pool.
-func (o_ WlShm) CreatePool(fd int, size int32) WlShmPool {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlShm) CreatePool(fd int, size int32) WlShmPool {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 8)
 		fds = make([]int, 0, 1)
-		id, args = conn.MarshalNewID(args, &interfaceWlShmPool, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlShmPool, o.raw.Version())
 		fds = conn.MarshalFD(fds, fd)
 		args = conn.MarshalInt(args, size)
 		return
@@ -639,11 +630,10 @@ func (o_ WlShm) CreatePool(fd int, size int32) WlShmPool {
 // use the shm object anymore.
 //
 // Objects created via this interface remain unaffected.
-func (o_ WlShm) Release() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlShm) Release() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -897,11 +887,10 @@ func (o WlBuffer) SetUserData(v WlBufferData) { o.raw.SetUserData(v) }
 // storage is defined by the buffer factory interface.
 //
 // For possible side-effects to a surface, see wl_surface.attach.
-func (o_ WlBuffer) Destroy() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlBuffer) Destroy() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -996,10 +985,9 @@ func (o WlDataOffer) SetUserData(v WlDataOfferData) { o.raw.SetUserData(v) }
 // will be cancelled and the corresponding drag source will receive
 // wl_data_source.cancelled. Clients may still use this event in
 // conjunction with wl_data_source.action for feedback.
-func (o_ WlDataOffer) Accept(serial uint32, mimeType wlcl.NullString) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+func (o WlDataOffer) Accept(serial uint32, mimeType wlcl.NullString) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, paddedSize(raw.NullString(mimeType).Size())+8)
 		args = conn.MarshalUint(args, serial)
 		args = conn.MarshalNullString(args, raw.NullString(mimeType))
@@ -1023,10 +1011,9 @@ func (o_ WlDataOffer) Accept(serial uint32, mimeType wlcl.NullString) {
 // both before and after wl_data_device.drop. Drag-and-drop destination
 // clients may preemptively fetch data or examine it more closely to
 // determine acceptance.
-func (o_ WlDataOffer) Receive(mimeType string, fd int) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+func (o WlDataOffer) Receive(mimeType string, fd int) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, paddedSize(len(mimeType)+1)+4)
 		fds = make([]int, 0, 1)
 		args = conn.MarshalString(args, mimeType)
@@ -1037,11 +1024,10 @@ func (o_ WlDataOffer) Receive(mimeType string, fd int) {
 }
 
 // Destroy the data offer.
-func (o_ WlDataOffer) Destroy() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 2, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlDataOffer) Destroy() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 2, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -1061,10 +1047,9 @@ func (o_ WlDataOffer) Destroy() {
 //
 // If wl_data_offer.finish request is received for a non drag and drop
 // operation, the invalid_finish protocol error is raised.
-func (o_ WlDataOffer) Finish() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 3, func() (args []byte, fds []int) {
+func (o WlDataOffer) Finish() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 3, func() (args []byte, fds []int) {
 		return
 	})
 	return
@@ -1101,10 +1086,9 @@ func (o_ WlDataOffer) Finish() {
 //
 // This request can only be made on drag-and-drop offers, a protocol error
 // will be raised otherwise.
-func (o_ WlDataOffer) SetActions(dndActions uint32, preferredAction uint32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 4, func() (args []byte, fds []int) {
+func (o WlDataOffer) SetActions(dndActions uint32, preferredAction uint32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 4, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 8)
 		args = conn.MarshalUint(args, dndActions)
 		args = conn.MarshalUint(args, preferredAction)
@@ -1283,10 +1267,9 @@ func (o WlDataSource) SetUserData(v WlDataSourceData) { o.raw.SetUserData(v) }
 // This request adds a mime type to the set of mime types
 // advertised to targets.  Can be called several times to offer
 // multiple types.
-func (o_ WlDataSource) Offer(mimeType string) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+func (o WlDataSource) Offer(mimeType string) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, paddedSize(len(mimeType)+1)+4)
 		args = conn.MarshalString(args, mimeType)
 		return
@@ -1295,11 +1278,10 @@ func (o_ WlDataSource) Offer(mimeType string) {
 }
 
 // Destroy the data source.
-func (o_ WlDataSource) Destroy() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlDataSource) Destroy() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -1318,10 +1300,9 @@ func (o_ WlDataSource) Destroy() {
 // used in drag-and-drop, so it must be performed before
 // wl_data_device.start_drag. Attempting to use the source other than
 // for drag-and-drop will raise a protocol error.
-func (o_ WlDataSource) SetActions(dndActions uint32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 2, func() (args []byte, fds []int) {
+func (o WlDataSource) SetActions(dndActions uint32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 2, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalUint(args, dndActions)
 		return
@@ -1617,10 +1598,9 @@ func (o WlDataDevice) SetUserData(v WlDataDeviceData) { o.raw.SetUserData(v) }
 // The given source may not be used in any further set_selection or
 // start_drag requests. Attempting to reuse a previously-used source
 // may send a used_source error.
-func (o_ WlDataDevice) StartDrag(source WlDataSource, origin WlSurface, icon WlSurface, serial uint32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+func (o WlDataDevice) StartDrag(source WlDataSource, origin WlSurface, icon WlSurface, serial uint32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 16)
 		args = conn.MarshalNullObject(args, source.raw)
 		args = conn.MarshalObject(args, origin.raw)
@@ -1639,10 +1619,9 @@ func (o_ WlDataDevice) StartDrag(source WlDataSource, origin WlSurface, icon WlS
 // The given source may not be used in any further set_selection or
 // start_drag requests. Attempting to reuse a previously-used source
 // may send a used_source error.
-func (o_ WlDataDevice) SetSelection(source WlDataSource, serial uint32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+func (o WlDataDevice) SetSelection(source WlDataSource, serial uint32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 8)
 		args = conn.MarshalNullObject(args, source.raw)
 		args = conn.MarshalUint(args, serial)
@@ -1652,11 +1631,10 @@ func (o_ WlDataDevice) SetSelection(source WlDataSource, serial uint32) {
 }
 
 // This request destroys the data device.
-func (o_ WlDataDevice) Release() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 2, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlDataDevice) Release() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 2, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -1932,26 +1910,24 @@ func (o WlDataDeviceManager) UserData() WlDataDeviceManagerData {
 func (o WlDataDeviceManager) SetUserData(v WlDataDeviceManagerData) { o.raw.SetUserData(v) }
 
 // Create a new data source.
-func (o_ WlDataDeviceManager) CreateDataSource() WlDataSource {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlDataDeviceManager) CreateDataSource() WlDataSource {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
-		id, args = conn.MarshalNewID(args, &interfaceWlDataSource, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlDataSource, o.raw.Version())
 		return
 	})
 	return As[WlDataSource](id)
 }
 
 // Create a new data device for a given seat.
-func (o_ WlDataDeviceManager) GetDataDevice(seat WlSeat) WlDataDevice {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlDataDeviceManager) GetDataDevice(seat WlSeat) WlDataDevice {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 8)
-		id, args = conn.MarshalNewID(args, &interfaceWlDataDevice, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlDataDevice, o.raw.Version())
 		args = conn.MarshalObject(args, seat.raw)
 		return
 	})
@@ -2037,13 +2013,12 @@ func (o WlShell) SetUserData(v WlShellData) { o.raw.SetUserData(v) }
 // already has another role, it raises a protocol error.
 //
 // Only one shell surface can be associated with a given surface.
-func (o_ WlShell) GetShellSurface(surface WlSurface) WlShellSurface {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlShell) GetShellSurface(surface WlSurface) WlShellSurface {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 8)
-		id, args = conn.MarshalNewID(args, &interfaceWlShellSurface, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlShellSurface, o.raw.Version())
 		args = conn.MarshalObject(args, surface.raw)
 		return
 	})
@@ -2102,10 +2077,9 @@ func (o WlShellSurface) SetUserData(v WlShellSurfaceData) { o.raw.SetUserData(v)
 
 // A client must respond to a ping event with a pong request or
 // the client may be deemed unresponsive.
-func (o_ WlShellSurface) Pong(serial uint32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+func (o WlShellSurface) Pong(serial uint32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalUint(args, serial)
 		return
@@ -2118,10 +2092,9 @@ func (o_ WlShellSurface) Pong(serial uint32) {
 // This request must be used in response to a button press event.
 // The server may ignore move requests depending on the state of
 // the surface (e.g. fullscreen or maximized).
-func (o_ WlShellSurface) Move(seat WlSeat, serial uint32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+func (o WlShellSurface) Move(seat WlSeat, serial uint32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 8)
 		args = conn.MarshalObject(args, seat.raw)
 		args = conn.MarshalUint(args, serial)
@@ -2135,10 +2108,9 @@ func (o_ WlShellSurface) Move(seat WlSeat, serial uint32) {
 // This request must be used in response to a button press event.
 // The server may ignore resize requests depending on the state of
 // the surface (e.g. fullscreen or maximized).
-func (o_ WlShellSurface) Resize(seat WlSeat, serial uint32, edges uint32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 2, func() (args []byte, fds []int) {
+func (o WlShellSurface) Resize(seat WlSeat, serial uint32, edges uint32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 2, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 12)
 		args = conn.MarshalObject(args, seat.raw)
 		args = conn.MarshalUint(args, serial)
@@ -2151,10 +2123,9 @@ func (o_ WlShellSurface) Resize(seat WlSeat, serial uint32, edges uint32) {
 // Map the surface as a toplevel surface.
 //
 // A toplevel surface is not fullscreen, maximized or transient.
-func (o_ WlShellSurface) SetToplevel() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 3, func() (args []byte, fds []int) {
+func (o WlShellSurface) SetToplevel() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 3, func() (args []byte, fds []int) {
 		return
 	})
 	return
@@ -2167,10 +2138,9 @@ func (o_ WlShellSurface) SetToplevel() {
 // parent surface, in surface-local coordinates.
 //
 // The flags argument controls details of the transient behaviour.
-func (o_ WlShellSurface) SetTransient(parent WlSurface, x int32, y int32, flags uint32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 4, func() (args []byte, fds []int) {
+func (o WlShellSurface) SetTransient(parent WlSurface, x int32, y int32, flags uint32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 4, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 16)
 		args = conn.MarshalObject(args, parent.raw)
 		args = conn.MarshalInt(args, x)
@@ -2214,10 +2184,9 @@ func (o_ WlShellSurface) SetTransient(parent WlSurface, x int32, y int32, flags 
 // The compositor must reply to this request with a configure event
 // with the dimensions for the output on which the surface will
 // be made fullscreen.
-func (o_ WlShellSurface) SetFullscreen(method uint32, framerate uint32, output WlOutput) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 5, func() (args []byte, fds []int) {
+func (o WlShellSurface) SetFullscreen(method uint32, framerate uint32, output WlOutput) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 5, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 12)
 		args = conn.MarshalUint(args, method)
 		args = conn.MarshalUint(args, framerate)
@@ -2246,10 +2215,9 @@ func (o_ WlShellSurface) SetFullscreen(method uint32, framerate uint32, output W
 // The x and y arguments specify the location of the upper left
 // corner of the surface relative to the upper left corner of the
 // parent surface, in surface-local coordinates.
-func (o_ WlShellSurface) SetPopup(seat WlSeat, serial uint32, parent WlSurface, x int32, y int32, flags uint32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 6, func() (args []byte, fds []int) {
+func (o WlShellSurface) SetPopup(seat WlSeat, serial uint32, parent WlSurface, x int32, y int32, flags uint32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 6, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 24)
 		args = conn.MarshalObject(args, seat.raw)
 		args = conn.MarshalUint(args, serial)
@@ -2280,10 +2248,9 @@ func (o_ WlShellSurface) SetPopup(seat WlSeat, serial uint32, parent WlSurface, 
 // fullscreen shell surface.
 //
 // The details depend on the compositor implementation.
-func (o_ WlShellSurface) SetMaximized(output WlOutput) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 7, func() (args []byte, fds []int) {
+func (o WlShellSurface) SetMaximized(output WlOutput) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 7, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalNullObject(args, output.raw)
 		return
@@ -2298,10 +2265,9 @@ func (o_ WlShellSurface) SetMaximized(output WlOutput) {
 // compositor.
 //
 // The string must be encoded in UTF-8.
-func (o_ WlShellSurface) SetTitle(title string) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 8, func() (args []byte, fds []int) {
+func (o WlShellSurface) SetTitle(title string) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 8, func() (args []byte, fds []int) {
 		args = make([]byte, 0, paddedSize(len(title)+1)+4)
 		args = conn.MarshalString(args, title)
 		return
@@ -2315,10 +2281,9 @@ func (o_ WlShellSurface) SetTitle(title string) {
 // to which the surface belongs. A common convention is to use the
 // file name (or the full path if it is a non-standard location) of
 // the application's .desktop file as the class.
-func (o_ WlShellSurface) SetClass(class string) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 9, func() (args []byte, fds []int) {
+func (o WlShellSurface) SetClass(class string) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 9, func() (args []byte, fds []int) {
 		args = make([]byte, 0, paddedSize(len(class)+1)+4)
 		args = conn.MarshalString(args, class)
 		return
@@ -2541,11 +2506,10 @@ func (o WlSurface) UserData() WlSurfaceData { return o.raw.UserData().(WlSurface
 func (o WlSurface) SetUserData(v WlSurfaceData) { o.raw.SetUserData(v) }
 
 // Deletes the surface and invalidates its object ID.
-func (o_ WlSurface) Destroy() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlSurface) Destroy() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -2616,10 +2580,9 @@ func (o_ WlSurface) Destroy() {
 // maximise compatibility should not destroy pending buffers and should
 // ensure that they explicitly remove content from surfaces, even after
 // destroying buffers.
-func (o_ WlSurface) Attach(buffer WlBuffer, x int32, y int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+func (o WlSurface) Attach(buffer WlBuffer, x int32, y int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 12)
 		args = conn.MarshalNullObject(args, buffer.raw)
 		args = conn.MarshalInt(args, x)
@@ -2650,10 +2613,9 @@ func (o_ WlSurface) Attach(buffer WlBuffer, x int32, y int32) {
 // Note! New clients should not use this request. Instead damage can be
 // posted with wl_surface.damage_buffer which uses buffer coordinates
 // instead of surface coordinates.
-func (o_ WlSurface) Damage(x int32, y int32, width int32, height int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 2, func() (args []byte, fds []int) {
+func (o WlSurface) Damage(x int32, y int32, width int32, height int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 2, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 16)
 		args = conn.MarshalInt(args, x)
 		args = conn.MarshalInt(args, y)
@@ -2696,13 +2658,12 @@ func (o_ WlSurface) Damage(x int32, y int32, width int32, height int32) {
 //
 // The callback_data passed in the callback is the current time, in
 // milliseconds, with an undefined base.
-func (o_ WlSurface) Frame() WlCallback {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlSurface) Frame() WlCallback {
+	conn := o.raw.Conn()
 	var callback *raw.Object
-	conn.SendRequest(o, 3, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 3, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
-		callback, args = conn.MarshalNewID(args, &interfaceWlCallback, o.Version())
+		callback, args = conn.MarshalNewID(args, &interfaceWlCallback, o.raw.Version())
 		return
 	})
 	return As[WlCallback](callback)
@@ -2732,10 +2693,9 @@ func (o_ WlSurface) Frame() WlCallback {
 // opaque region has copy semantics, and the wl_region object can be
 // destroyed immediately. A NULL wl_region causes the pending opaque
 // region to be set to empty.
-func (o_ WlSurface) SetOpaqueRegion(region WlRegion) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 4, func() (args []byte, fds []int) {
+func (o WlSurface) SetOpaqueRegion(region WlRegion) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 4, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalNullObject(args, region.raw)
 		return
@@ -2765,10 +2725,9 @@ func (o_ WlSurface) SetOpaqueRegion(region WlRegion) {
 // has copy semantics, and the wl_region object can be destroyed
 // immediately. A NULL wl_region causes the input region to be set
 // to infinite.
-func (o_ WlSurface) SetInputRegion(region WlRegion) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 5, func() (args []byte, fds []int) {
+func (o WlSurface) SetInputRegion(region WlRegion) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 5, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalNullObject(args, region.raw)
 		return
@@ -2822,10 +2781,9 @@ func (o_ WlSurface) SetInputRegion(region WlRegion) {
 // the newly attached wl_buffers, except for wl_surface.attach itself. If
 // there is no newly attached wl_buffer, the coordinates are relative to
 // the previous content update.
-func (o_ WlSurface) Commit() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 6, func() (args []byte, fds []int) {
+func (o WlSurface) Commit() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 6, func() (args []byte, fds []int) {
 		return
 	})
 	return
@@ -2862,10 +2820,9 @@ func (o_ WlSurface) Commit() {
 // If transform is not one of the values from the
 // wl_output.transform enum the invalid_transform protocol error
 // is raised.
-func (o_ WlSurface) SetBufferTransform(transform int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 7, func() (args []byte, fds []int) {
+func (o WlSurface) SetBufferTransform(transform int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 7, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalInt(args, transform)
 		return
@@ -2896,10 +2853,9 @@ func (o_ WlSurface) SetBufferTransform(transform int32) {
 //
 // If scale is not greater than 0 the invalid_scale protocol error is
 // raised.
-func (o_ WlSurface) SetBufferScale(scale int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 8, func() (args []byte, fds []int) {
+func (o WlSurface) SetBufferScale(scale int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 8, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalInt(args, scale)
 		return
@@ -2939,10 +2895,9 @@ func (o_ WlSurface) SetBufferScale(scale int32) {
 // kinds of damage into account will have to accumulate damage from the
 // two requests separately and only transform from one to the other
 // after receiving the wl_surface.commit.
-func (o_ WlSurface) DamageBuffer(x int32, y int32, width int32, height int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 9, func() (args []byte, fds []int) {
+func (o WlSurface) DamageBuffer(x int32, y int32, width int32, height int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 9, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 16)
 		args = conn.MarshalInt(args, x)
 		args = conn.MarshalInt(args, y)
@@ -2968,10 +2923,9 @@ func (o_ WlSurface) DamageBuffer(x int32, y int32, width int32, height int32) {
 // This request is semantically equivalent to and the replaces the x and y
 // arguments in the wl_surface.attach request in wl_surface versions prior
 // to 5. See wl_surface.attach for details.
-func (o_ WlSurface) Offset(x int32, y int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 10, func() (args []byte, fds []int) {
+func (o WlSurface) Offset(x int32, y int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 10, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 8)
 		args = conn.MarshalInt(args, x)
 		args = conn.MarshalInt(args, y)
@@ -3178,13 +3132,12 @@ func (o WlSeat) SetUserData(v WlSeatData) { o.raw.SetUserData(v) }
 // It is a protocol violation to issue this request on a seat that has
 // never had the pointer capability. The missing_capability error will
 // be sent in this case.
-func (o_ WlSeat) GetPointer() WlPointer {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlSeat) GetPointer() WlPointer {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
-		id, args = conn.MarshalNewID(args, &interfaceWlPointer, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlPointer, o.raw.Version())
 		return
 	})
 	return As[WlPointer](id)
@@ -3198,13 +3151,12 @@ func (o_ WlSeat) GetPointer() WlPointer {
 // It is a protocol violation to issue this request on a seat that has
 // never had the keyboard capability. The missing_capability error will
 // be sent in this case.
-func (o_ WlSeat) GetKeyboard() WlKeyboard {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlSeat) GetKeyboard() WlKeyboard {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
-		id, args = conn.MarshalNewID(args, &interfaceWlKeyboard, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlKeyboard, o.raw.Version())
 		return
 	})
 	return As[WlKeyboard](id)
@@ -3218,13 +3170,12 @@ func (o_ WlSeat) GetKeyboard() WlKeyboard {
 // It is a protocol violation to issue this request on a seat that has
 // never had the touch capability. The missing_capability error will
 // be sent in this case.
-func (o_ WlSeat) GetTouch() WlTouch {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlSeat) GetTouch() WlTouch {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 2, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 2, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
-		id, args = conn.MarshalNewID(args, &interfaceWlTouch, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlTouch, o.raw.Version())
 		return
 	})
 	return As[WlTouch](id)
@@ -3232,11 +3183,10 @@ func (o_ WlSeat) GetTouch() WlTouch {
 
 // Using this request a client can tell the server that it is not going to
 // use the seat object anymore.
-func (o_ WlSeat) Release() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 3, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlSeat) Release() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 3, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -3425,10 +3375,9 @@ func (o WlPointer) SetUserData(v WlPointerData) { o.raw.SetUserData(v) }
 // The serial parameter must match the latest wl_pointer.enter
 // serial number sent to the client. Otherwise the request will be
 // ignored.
-func (o_ WlPointer) SetCursor(serial uint32, surface WlSurface, hotspotX int32, hotspotY int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
+func (o WlPointer) SetCursor(serial uint32, surface WlSurface, hotspotX int32, hotspotY int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 16)
 		args = conn.MarshalUint(args, serial)
 		args = conn.MarshalNullObject(args, surface.raw)
@@ -3444,11 +3393,10 @@ func (o_ WlPointer) SetCursor(serial uint32, surface WlSurface, hotspotX int32, 
 //
 // This request destroys the pointer proxy object, so clients must not call
 // wl_pointer_destroy() after using this request.
-func (o_ WlPointer) Release() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlPointer) Release() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -4105,11 +4053,10 @@ func (o WlKeyboard) UserData() WlKeyboardData { return o.raw.UserData().(WlKeybo
 
 func (o WlKeyboard) SetUserData(v WlKeyboardData) { o.raw.SetUserData(v) }
 
-func (o_ WlKeyboard) Release() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlKeyboard) Release() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -4473,11 +4420,10 @@ func (o WlTouch) UserData() WlTouchData { return o.raw.UserData().(WlTouchData) 
 
 func (o WlTouch) SetUserData(v WlTouchData) { o.raw.SetUserData(v) }
 
-func (o_ WlTouch) Release() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlTouch) Release() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -4827,11 +4773,10 @@ func (o WlOutput) SetUserData(v WlOutputData) { o.raw.SetUserData(v) }
 
 // Using this request a client can tell the server that it is not going to
 // use the output object anymore.
-func (o_ WlOutput) Release() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlOutput) Release() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -5231,21 +5176,19 @@ func (o WlRegion) UserData() WlRegionData { return o.raw.UserData().(WlRegionDat
 func (o WlRegion) SetUserData(v WlRegionData) { o.raw.SetUserData(v) }
 
 // Destroy the region.  This will invalidate the object ID.
-func (o_ WlRegion) Destroy() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlRegion) Destroy() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
 }
 
 // Add the specified rectangle to the region.
-func (o_ WlRegion) Add(x int32, y int32, width int32, height int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+func (o WlRegion) Add(x int32, y int32, width int32, height int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 16)
 		args = conn.MarshalInt(args, x)
 		args = conn.MarshalInt(args, y)
@@ -5257,10 +5200,9 @@ func (o_ WlRegion) Add(x int32, y int32, width int32, height int32) {
 }
 
 // Subtract the specified rectangle from the region.
-func (o_ WlRegion) Subtract(x int32, y int32, width int32, height int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 2, func() (args []byte, fds []int) {
+func (o WlRegion) Subtract(x int32, y int32, width int32, height int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 2, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 16)
 		args = conn.MarshalInt(args, x)
 		args = conn.MarshalInt(args, y)
@@ -5330,11 +5272,10 @@ func (o WlSubcompositor) SetUserData(v WlSubcompositorData) { o.raw.SetUserData(
 // Informs the server that the client will not be using this
 // protocol object anymore. This does not affect any other
 // objects, wl_subsurface objects included.
-func (o_ WlSubcompositor) Destroy() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlSubcompositor) Destroy() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -5359,13 +5300,12 @@ func (o_ WlSubcompositor) Destroy() {
 //
 // This request modifies the behaviour of wl_surface.commit request on
 // the sub-surface, see the documentation on wl_subsurface interface.
-func (o_ WlSubcompositor) GetSubsurface(surface WlSurface, parent WlSurface) WlSubsurface {
-	o := o_.raw
-	conn := o.Conn()
+func (o WlSubcompositor) GetSubsurface(surface WlSurface, parent WlSurface) WlSubsurface {
+	conn := o.raw.Conn()
 	var id *raw.Object
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 12)
-		id, args = conn.MarshalNewID(args, &interfaceWlSubsurface, o.Version())
+		id, args = conn.MarshalNewID(args, &interfaceWlSubsurface, o.raw.Version())
 		args = conn.MarshalObject(args, surface.raw)
 		args = conn.MarshalObject(args, parent.raw)
 		return
@@ -5464,11 +5404,10 @@ func (o WlSubsurface) SetUserData(v WlSubsurfaceData) { o.raw.SetUserData(v) }
 // that was turned into a sub-surface with a
 // wl_subcompositor.get_subsurface request. The wl_surface's association
 // to the parent is deleted. The wl_surface is unmapped immediately.
-func (o_ WlSubsurface) Destroy() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlSubsurface) Destroy() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -5486,10 +5425,9 @@ func (o_ WlSubsurface) Destroy() {
 //
 // Position is double-buffered state on the parent surface, see
 // wl_subsurface and wl_surface.commit for more information.
-func (o_ WlSubsurface) SetPosition(x int32, y int32) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+func (o WlSubsurface) SetPosition(x int32, y int32) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 8)
 		args = conn.MarshalInt(args, x)
 		args = conn.MarshalInt(args, y)
@@ -5509,10 +5447,9 @@ func (o_ WlSubsurface) SetPosition(x int32, y int32) {
 //
 // Z-order is double-buffered state on the parent surface, see
 // wl_subsurface and wl_surface.commit for more information.
-func (o_ WlSubsurface) PlaceAbove(sibling WlSurface) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 2, func() (args []byte, fds []int) {
+func (o WlSubsurface) PlaceAbove(sibling WlSurface) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 2, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalObject(args, sibling.raw)
 		return
@@ -5523,10 +5460,9 @@ func (o_ WlSubsurface) PlaceAbove(sibling WlSurface) {
 // The sub-surface is placed just below the reference surface.
 //
 // See wl_subsurface.place_above.
-func (o_ WlSubsurface) PlaceBelow(sibling WlSurface) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 3, func() (args []byte, fds []int) {
+func (o WlSubsurface) PlaceBelow(sibling WlSurface) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 3, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalObject(args, sibling.raw)
 		return
@@ -5538,10 +5474,9 @@ func (o_ WlSubsurface) PlaceBelow(sibling WlSurface) {
 // mode.
 //
 // See wl_subsurface and wl_surface.commit for more information.
-func (o_ WlSubsurface) SetSync() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 4, func() (args []byte, fds []int) {
+func (o WlSubsurface) SetSync() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 4, func() (args []byte, fds []int) {
 		return
 	})
 	return
@@ -5551,10 +5486,9 @@ func (o_ WlSubsurface) SetSync() {
 // mode.
 //
 // See wl_subsurface and wl_surface.commit for more information.
-func (o_ WlSubsurface) SetDesync() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 5, func() (args []byte, fds []int) {
+func (o WlSubsurface) SetDesync() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 5, func() (args []byte, fds []int) {
 		return
 	})
 	return
@@ -5601,11 +5535,10 @@ func (o WlFixes) UserData() WlFixesData { return o.raw.UserData().(WlFixesData) 
 
 func (o WlFixes) SetUserData(v WlFixesData) { o.raw.SetUserData(v) }
 
-func (o_ WlFixes) Destroy() {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 0, func() (args []byte, fds []int) {
-		o.Destroy()
+func (o WlFixes) Destroy() {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 0, func() (args []byte, fds []int) {
+		o.raw.Destroy()
 		return
 	})
 	return
@@ -5620,10 +5553,9 @@ func (o_ WlFixes) Destroy() {
 // of the registry and will no longer emit any events on the registry. The
 // client should re-use the object ID once it receives the
 // wl_display.delete_id event.
-func (o_ WlFixes) DestroyRegistry(registry WlRegistry) {
-	o := o_.raw
-	conn := o.Conn()
-	conn.SendRequest(o, 1, func() (args []byte, fds []int) {
+func (o WlFixes) DestroyRegistry(registry WlRegistry) {
+	conn := o.raw.Conn()
+	conn.SendRequest(o.raw, 1, func() (args []byte, fds []int) {
 		args = make([]byte, 0, 4)
 		args = conn.MarshalObject(args, registry.raw)
 		return

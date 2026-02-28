@@ -36,7 +36,7 @@ func writeHeader(w *bytes.Buffer, pkgName string) {
 func writeRequests(w *bytes.Buffer, iface *Interface) {
 	for op, request := range iface.Requests {
 		writeText(w, request.Description)
-		writef(w, `func (o_ %s) %s(`, iface.ident, request.ident)
+		writef(w, `func (o %s) %s(`, iface.ident, request.ident)
 
 		for _, arg := range request.Args {
 			if arg.Type == typeNewID {
@@ -61,8 +61,7 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 		}
 		writeLnf(w, `) {`)
 
-		writeLnf(w, "o := o_.raw")
-		writeLnf(w, "conn := o.Conn()")
+		writeLnf(w, "conn := o.raw.Conn()")
 
 		var argsSizeSb strings.Builder
 
@@ -102,7 +101,7 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 		argsSizeSb.WriteString(strconv.Itoa(baseArgsSize))
 		argsSizeStr := argsSizeSb.String()
 
-		writeLnf(w, `conn.SendRequest(o, %d, func() (args []byte, fds []int) {`, op)
+		writeLnf(w, `conn.SendRequest(o.raw, %d, func() (args []byte, fds []int) {`, op)
 
 		if argsSizeStr != "0" {
 			writeLnf(w, `args = make([]byte, 0, %s)`, argsSizeStr)
@@ -138,7 +137,7 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 					writeLnf(w, `%s, args = conn.MarshalNewIDUnknown(args, %sInterface, %sVersion)`,
 						arg.ident, arg.ident, arg.ident)
 				} else {
-					writeLnf(w, `%s, args = conn.MarshalNewID(args, &interface%s, o.Version())`,
+					writeLnf(w, `%s, args = conn.MarshalNewID(args, &interface%s, o.raw.Version())`,
 						arg.ident, arg.ifaceIdent)
 				}
 			case typeFD:
@@ -150,7 +149,7 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 		}
 
 		if request.Type == "destructor" {
-			writeLnf(w, "o.Destroy()")
+			writeLnf(w, "o.raw.Destroy()")
 		}
 
 		writeLnf(w, `return`)
