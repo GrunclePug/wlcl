@@ -27,9 +27,9 @@ func writeHeader(w *bytes.Buffer, pkgName string) {
 	writeLnf(w, `"hazelnut.eclair.cafe/wlcl/raw"`)
 	writeLnf(w, `)`)
 	writeLnf(w, ``)
-	writeLnf(w, `func paddedLen(l int) int { return l + (-l)&3 }`)
+	writeLnf(w, `func paddedSize(l int) int { return l + (-l)&3 }`)
 	writeLnf(w, ``)
-	writeLnf(w, `func As[T ~struct { _ wlcl.Marker[T]; raw *raw.Object }](o *wlcl.Object) T { return T{ raw: o }}`)
+	writeLnf(w, `func As[T ~struct { _ raw.Marker[T]; raw *raw.Object }](o *wlcl.Object) T { return T{ raw: o }}`)
 }
 
 func writeRequests(w *bytes.Buffer, iface *Interface) {
@@ -74,16 +74,20 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 				baseArgsSize += 4
 			case typeArray:
 				baseArgsSize += 4
-				writef(&argsSizeSb, "paddedLen(len(%s))+", arg.ident)
+				writef(&argsSizeSb, "paddedSize(len(%s))+", arg.ident)
 			case typeString:
 				baseArgsSize += 4
-				writef(&argsSizeSb, "paddedLen(len(%s)+1)+", arg.ident)
+				if arg.AllowNull {
+					writef(&argsSizeSb, "paddedSize(%s.Size())+", arg.ident)
+				} else {
+					writef(&argsSizeSb, "paddedSize(len(%s)+1)+", arg.ident)
+				}
 			case typeNewID:
 				baseArgsSize += 4
 				if arg.Interface == "" {
-					baseArgsSize += 4                                                // name header
-					writef(&argsSizeSb, "paddedLen(len(%sInterface)+1)+", arg.ident) // name data
-					baseArgsSize += 4                                                // version
+					baseArgsSize += 4                                                 // name header
+					writef(&argsSizeSb, "paddedSize(len(%sInterface)+1)+", arg.ident) // name data
+					baseArgsSize += 4                                                 // version
 				}
 				writeLnf(w, `var %s *raw.Object`, arg.ident)
 			case typeFD:
@@ -117,9 +121,17 @@ func writeRequests(w *bytes.Buffer, iface *Interface) {
 			case typeArray:
 				writeLnf(w, `args = conn.MarshalArray(args, %s)`, arg.ident)
 			case typeString:
-				writeLnf(w, `args = conn.MarshalString(args, %s)`, arg.ident)
+				if arg.AllowNull {
+					writeLnf(w, `args = conn.MarshalNullString(args, %s)`, arg.ident)
+				} else {
+					writeLnf(w, `args = conn.MarshalString(args, %s)`, arg.ident)
+				}
 			case typeObject:
-				writeLnf(w, `args = conn.MarshalObject(args, %s.raw)`, arg.ident)
+				if arg.AllowNull {
+					writeLnf(w, `args = conn.MarshalNullObject(args, %s.raw)`, arg.ident)
+				} else {
+					writeLnf(w, `args = conn.MarshalObject(args, %s.raw)`, arg.ident)
+				}
 			case typeNewID:
 				if arg.Interface == "" {
 					writeLnf(w, `%s, args = conn.MarshalNewIDUnknown(args, %sInterface, %sVersion)`,
@@ -228,40 +240,41 @@ func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 		for _, arg := range event.Args {
 			switch arg.Type {
 			case typeInt:
-				writeLnf(w, `if %s, args, err = conn.UnmarshalInt(args); err != nil { return nil, err }`, arg.ident)
+				writef(w, `if %s, args, err = conn.UnmarshalInt(args)`, arg.ident)
 			case typeUint:
-				writeLnf(w, `if %s, args, err = conn.UnmarshalUint(args); err != nil { return nil, err }`, arg.ident)
+				writef(w, `if %s, args, err = conn.UnmarshalUint(args)`, arg.ident)
 			case typeFixed:
-				writeLnf(w, `if %s, args, err = conn.UnmarshalFixed(args); err != nil { return nil, err }`, arg.ident)
+				writef(w, `if %s, args, err = conn.UnmarshalFixed(args)`, arg.ident)
 			case typeArray:
-				writeLnf(w, `if %s, args, err = conn.UnmarshalArray(args); err != nil { return nil, err }`, arg.ident)
+				writef(w, `if %s, args, err = conn.UnmarshalArray(args)`, arg.ident)
 			case typeString:
-				writeLnf(w, `if %s, args, err = conn.UnmarshalString(args); err != nil { return nil, err }`, arg.ident)
+				if arg.AllowNull {
+					writef(w, `if %s, args, err = conn.UnmarshalNullString(args)`, arg.ident)
+				} else {
+					writef(w, `if %s, args, err = conn.UnmarshalString(args)`, arg.ident)
+				}
 			case typeObject:
-				writeLnf(w,
-					`if %s, args, err = conn.UnmarshalObject(args); err != nil { return nil, err }`,
-					arg.ident)
+				if arg.AllowNull {
+					writef(w, `if %s, args, err = conn.UnmarshalNullObject(args)`, arg.ident)
+				} else {
+					writef(w, `if %s, args, err = conn.UnmarshalObject(args)`, arg.ident)
+				}
 			case typeNewID:
 				if arg.Interface == "" {
-					writeLnf(w,
-						`if %s, args, err = conn.UnmarshalNewID(nil, 0, args); err != nil { return nil, err }`,
-						arg.ident)
+					writef(w, `if %s, args, err = conn.UnmarshalNewID(nil, 0, args)`, arg.ident)
 				} else {
-					writeLnf(
-						w,
-						`if %s, args, err = conn.UnmarshalNewID(&interface%s, o.Version(), args); err != nil { return nil, err }`,
-						arg.ident,
-						arg.ifaceIdent,
-					)
+					writef(w, `if %s, args, err = conn.UnmarshalNewID(&interface%s, o.Version(), args)`,
+						arg.ident, arg.ifaceIdent)
 				}
 			case typeFD:
-				writeLnf(w, `if %s, fds, err = conn.UnmarshalFD(fds); err != nil { return nil, err }`, arg.ident)
+				writef(w, `if %s, fds, err = conn.UnmarshalFD(fds)`, arg.ident)
 			default:
 				log.Fatalf("unknown argument type %q", arg.Type)
 				panic("unreachable")
 			}
+			writeLnf(w, `; err != nil { return nil, err }`)
 		}
-		writeLnf(w, `if err = conn.UnmarshalEnd(args); err != nil { return nil, err}`)
+		writeLnf(w, `if err = conn.UnmarshalEnd(args); err != nil { return nil, err }`)
 		writeLnf(w, ``)
 
 		if event.Type == "destructor" {
@@ -305,7 +318,7 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 
 	for _, iface := range p.Interfaces {
 		writeDescription(w, iface.Description)
-		writeLnf(w, `type %s struct { _ wlcl.Marker[%s]; raw *raw.Object }`, iface.ident, iface.ident)
+		writeLnf(w, `type %s struct { _ raw.Marker[%s]; raw *raw.Object }`, iface.ident, iface.ident)
 		writeLnf(w, ``)
 
 		writeLnf(w, `func (o %s) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }`, iface.ident)

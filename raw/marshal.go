@@ -37,14 +37,32 @@ func (c *Connection) MarshalString(args []byte, v string) []byte {
 	return c.marshalString(args, v)
 }
 
-func (c *Connection) MarshalObject(args []byte, o *Object) []byte {
-	if o == nil {
+func (c *Connection) MarshalNullString(args []byte, v NullString) []byte {
+	if !v.Valid {
 		c.debugLogArgf("nil")
 		return binary.NativeEndian.AppendUint32(args, 0)
 	}
 
-	if o.destroyed {
-		panic("wlcl: tried to send a request with a zombie")
+	return c.MarshalString(args, v.String)
+}
+
+func (c *Connection) MarshalObject(args []byte, o *Object) []byte {
+	if o == nil {
+		panic("wlcl: tried to send a request with an unexpected null object")
+	} else if o.destroyed {
+		panic("wlcl: tried to send a request with a destroyed object")
+	}
+
+	c.debugLogArgf("%s#%d", o.iface.Name, o.id)
+	return binary.NativeEndian.AppendUint32(args, o.id)
+}
+
+func (c *Connection) MarshalNullObject(args []byte, o *Object) []byte {
+	if o == nil {
+		c.debugLogArgf("nil")
+		return binary.NativeEndian.AppendUint32(args, 0)
+	} else if o.destroyed {
+		panic("wlcl: tried to send a request with a destroyed object")
 	}
 
 	c.debugLogArgf("%s#%d", o.iface.Name, o.id)
@@ -80,10 +98,6 @@ func (c *Connection) MarshalFD(fds []int, fd int) []int {
 }
 
 func (c *Connection) marshalString(args []byte, v string) []byte {
-	if v == "" {
-		return binary.NativeEndian.AppendUint32(args, 0)
-	}
-
 	args = binary.NativeEndian.AppendUint32(args, uint32(len(v)+1))
 	args = append(args, v...)
 	args = append(args, padding[:4-len(v)&3]...)

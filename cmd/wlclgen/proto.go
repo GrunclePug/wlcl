@@ -41,6 +41,7 @@ type Arg struct {
 	Name      string `xml:"name,attr"`
 	Type      string `xml:"type,attr"`
 	Interface string `xml:"interface,attr"`
+	AllowNull bool   `xml:"allow-null,attr"`
 
 	ident      string
 	ifaceIdent string
@@ -71,7 +72,10 @@ func convertType(arg *Arg, useInterface bool) string {
 	case typeFixed:
 		return "float32"
 	case typeString:
-		return typeString
+		if arg.AllowNull {
+			return "wlcl.NullString"
+		}
+		return "string"
 	case typeObject, typeNewID:
 		if useInterface && arg.Interface != "" {
 			return arg.ifaceIdent
@@ -80,7 +84,7 @@ func convertType(arg *Arg, useInterface bool) string {
 	case typeArray:
 		return "[]byte"
 	case typeFD:
-		return typeInt
+		return "int"
 	default:
 		panic(fmt.Sprintf("unknown argument type %q", arg.Type))
 	}

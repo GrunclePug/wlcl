@@ -8,9 +8,10 @@ import (
 )
 
 var (
-	errTooShort     = errors.New("message is too short")
-	errTooLong      = errors.New("message is too long")
-	errNotEnoughFDs = errors.New("not enough file descriptors")
+	errTooShort       = errors.New("message is too short")
+	errTooLong        = errors.New("message is too long")
+	errNotEnoughFDs   = errors.New("not enough file descriptors")
+	errUnexpectedNull = errors.New("unexpected null")
 )
 
 func (c *Connection) UnmarshalInt(args []byte) (int32, []byte, error) {
@@ -64,40 +65,57 @@ func (c *Connection) UnmarshalArray(args []byte) ([]byte, []byte, error) {
 }
 
 func (c *Connection) UnmarshalString(args []byte) (string, []byte, error) {
-	v, args, err := c.unmarshalString(args)
+	v, args, err := c.unmarshalNullString(args)
 	if err != nil {
 		return "", nil, err
+	} else if !v.Valid {
+		return "", nil, errUnexpectedNull
 	}
 
-	c.debugLogArgf("%q", v)
+	c.debugLogArgf("%q", v.String)
+	return v.String, args, nil
+}
+
+func (c *Connection) UnmarshalNullString(args []byte) (NullString, []byte, error) {
+	v, args, err := c.unmarshalNullString(args)
+	if err != nil {
+		return NullString{}, nil, err
+	}
+
+	if v.Valid {
+		c.debugLogArgf("%q", v.String)
+	} else {
+		c.debugLogArgf("nil")
+	}
 	return v, args, nil
 }
 
 func (c *Connection) UnmarshalObject(args []byte) (*Object, []byte, error) {
-	if len(args) < 4 {
-		return nil, nil, errTooShort
+	o, args, err := c.unmarshalObject(args)
+	if err != nil {
+		return nil, nil, err
+	} else if o == nil {
+		return nil, nil, errUnexpectedNull
 	}
 
-	var id uint32
-	id, args = binary.NativeEndian.Uint32(args), args[4:]
+	c.debugLogArgf("%s#%d", o.iface.Name, o.id)
+	return o, args, nil
+}
 
-	if id == 0 {
+func (c *Connection) UnmarshalNullObject(args []byte) (*Object, []byte, error) {
+	o, args, err := c.unmarshalObject(args)
+	if err != nil {
+		return nil, nil, err
+	} else if o == nil {
 		c.debugLogArgf("nil")
 		return nil, args, nil
 	}
 
-	o := c.getObject(id)
-	if o == nil {
-		return nil, nil, fmt.Errorf("unknown object ID %d", id)
-	}
-
-	c.debugLogArgf("%s#%d", o.iface.Name, id)
+	c.debugLogArgf("%s#%d", o.iface.Name, o.id)
 	return o, args, nil
 }
 
-func (c *Connection) UnmarshalNewID(
-	iface *Interface, version uint32, args []byte,
-) (*Object, []byte, error) {
+func (c *Connection) UnmarshalNewID(iface *Interface, version uint32, args []byte) (*Object, []byte, error) {
 	if len(args) < 4 {
 		return nil, nil, errTooShort
 	}
@@ -106,15 +124,18 @@ func (c *Connection) UnmarshalNewID(
 	id, args = binary.NativeEndian.Uint32(args), args[4:]
 
 	if iface == nil {
-		var name string
+		var name NullString
 		var err error
 
-		name, args, err = c.unmarshalString(args)
+		name, args, err = c.unmarshalNullString(args)
 		if err != nil {
 			return nil, nil, err
+		} else if !name.Valid {
+			return nil, nil, errUnexpectedNull
 		}
-		if iface = c.ifaces(name); iface == nil {
-			return nil, nil, fmt.Errorf("unknown interface %s", name)
+
+		if iface = c.ifaces(name.String); iface == nil {
+			return nil, nil, fmt.Errorf("unknown interface %s", name.String)
 		}
 
 		version, args, err = c.unmarshalUint(args)
@@ -156,22 +177,49 @@ func (c *Connection) unmarshalUint(args []byte) (uint32, []byte, error) {
 	return v, args[4:], nil
 }
 
-func (c *Connection) unmarshalString(args []byte) (string, []byte, error) {
+func (c *Connection) unmarshalNullString(args []byte) (NullString, []byte, error) {
 	if len(args) < 4 {
-		return "", nil, errTooShort
+		return NullString{}, nil, errTooShort
 	}
 	var size int
 	size, args = int(binary.NativeEndian.Uint32(args)), args[4:]
+
+	if size == 0 {
+		return NullString{}, args, nil
+	}
 
 	var v string
 	if size > 0 {
 		aligned := size + (-size)&3
 		if len(args) < aligned {
-			return "", nil, errTooShort
+			return NullString{}, nil, errTooShort
 		}
 		v = string(args[:size-1]) // Drop null terminator
 		args = args[aligned:]
 	}
 
-	return v, args, nil
+	return NullString{
+		String: v,
+		Valid:  true,
+	}, args, nil
+}
+
+func (c *Connection) unmarshalObject(args []byte) (*Object, []byte, error) {
+	if len(args) < 4 {
+		return nil, nil, errTooShort
+	}
+
+	var id uint32
+	id, args = binary.NativeEndian.Uint32(args), args[4:]
+
+	if id == 0 {
+		return nil, args, nil
+	}
+
+	o := c.getObject(id)
+	if o == nil {
+		return nil, nil, fmt.Errorf("unknown object ID %d", id)
+	}
+
+	return o, args, nil
 }
