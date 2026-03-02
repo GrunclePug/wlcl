@@ -13,7 +13,7 @@ type registryData struct {
 	proto.WlRegistryStub
 }
 
-func (r registryData) HandleGlobal(ctx context.Context, name uint32, iface string, version uint32) {
+func (r registryData) HandleWlRegistryGlobal(ctx context.Context, name uint32, iface string, version uint32) {
 	fmt.Printf("name %d: %s, version %d\n", name, iface, version)
 }
 

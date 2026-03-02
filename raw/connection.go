@@ -93,9 +93,11 @@ func (c *Connection) Init(ifaces Interfaces) *Object {
 
 	c.ifaces = ifaces
 
-	display := c.createObject(iface, 1)
-	display.SetUserData((*displayData)(c))
-	return display
+	dpy := c.createObject(iface, 1)
+	dpy.SetUserData(display{
+		conn: c,
+	})
+	return dpy
 }
 
 func (c *Connection) Dispatch(ctx context.Context) error {

@@ -183,7 +183,7 @@ func writeData(w *bytes.Buffer, iface *Interface) {
 	for _, event := range iface.Events {
 		writeText(w, event.Description)
 
-		writef(w, `Handle%s(ctx context.Context, `, event.ident)
+		writef(w, `Handle%s%s(ctx context.Context, `, iface.ident, event.ident)
 		for _, arg := range event.Args {
 			if arg.Type == typeNewID {
 				if arg.Interface == "" {
@@ -204,7 +204,7 @@ func writeStub(w *bytes.Buffer, iface *Interface) {
 	writeLnf(w, `type %sStub struct{}`, iface.ident)
 
 	for _, event := range iface.Events {
-		writef(w, `func (%sStub) Handle%s(ctx context.Context, `, iface.ident, event.ident)
+		writef(w, `func (%sStub) Handle%s%s(ctx context.Context, `, iface.ident, iface.ident, event.ident)
 		for _, arg := range event.Args {
 			if arg.Type == typeNewID {
 				if arg.Interface == "" {
@@ -286,7 +286,7 @@ func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 
 		writeLnf(w, `return func(ctx context.Context) {`)
 
-		writeLnf(w, `userData.(%sData).Handle%s(ctx, `, iface.ident, event.ident)
+		writeLnf(w, `userData.(%sData).Handle%s%s(ctx, `, iface.ident, iface.ident, event.ident)
 		for _, arg := range event.Args {
 			switch {
 			case arg.Type == typeString && arg.AllowNull:

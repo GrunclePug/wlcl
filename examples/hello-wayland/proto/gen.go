@@ -51,15 +51,15 @@ func (o WpSinglePixelBufferManagerV1) Conn() *wlcl.Connection {
 	return (*wlcl.Connection)(o.raw.Conn())
 }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WpSinglePixelBufferManagerV1) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WpSinglePixelBufferManagerV1) UserData() WpSinglePixelBufferManagerV1Data {
 	return o.raw.UserData().(WpSinglePixelBufferManagerV1Data)
 }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WpSinglePixelBufferManagerV1) SetUserData(v WpSinglePixelBufferManagerV1Data) {
 	o.raw.SetUserData(v)
 }
@@ -161,13 +161,13 @@ type WpViewporter struct {
 // Conn returns the underlying connection.
 func (o WpViewporter) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WpViewporter) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WpViewporter) UserData() WpViewporterData { return o.raw.UserData().(WpViewporterData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WpViewporter) SetUserData(v WpViewporterData) { o.raw.SetUserData(v) }
 
 // Informs the server that the client will not be using this
@@ -287,13 +287,13 @@ type WpViewport struct {
 // Conn returns the underlying connection.
 func (o WpViewport) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WpViewport) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WpViewport) UserData() WpViewportData { return o.raw.UserData().(WpViewportData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WpViewport) SetUserData(v WpViewportData) { o.raw.SetUserData(v) }
 
 // The associated wl_surface's crop and scale state is removed.
@@ -415,13 +415,13 @@ type WlDisplay struct {
 // Conn returns the underlying connection.
 func (o WlDisplay) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlDisplay) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlDisplay) UserData() WlDisplayData { return o.raw.UserData().(WlDisplayData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlDisplay) SetUserData(v WlDisplayData) { o.raw.SetUserData(v) }
 
 // The sync request asks the server to emit the 'done' event
@@ -474,22 +474,22 @@ type WlDisplayData interface {
 	// by the object interface.  As such, each interface defines its
 	// own set of error codes.  The message is a brief description
 	// of the error, for (debugging) convenience.
-	HandleError(ctx context.Context, objectId wlcl.Object, code uint32, message string)
+	HandleWlDisplayError(ctx context.Context, objectId wlcl.Object, code uint32, message string)
 
 	// This event is used internally by the object ID management
 	// logic. When a client deletes an object that it had created,
 	// the server will send this event to acknowledge that it has
 	// seen the delete request. When the client receives this event,
 	// it will know that it can safely reuse the object ID.
-	HandleDeleteId(ctx context.Context, id uint32)
+	HandleWlDisplayDeleteId(ctx context.Context, id uint32)
 }
 
 type WlDisplayStub struct{}
 
-func (WlDisplayStub) HandleError(ctx context.Context, objectId wlcl.Object, code uint32, message string) {
+func (WlDisplayStub) HandleWlDisplayError(ctx context.Context, objectId wlcl.Object, code uint32, message string) {
 }
 
-func (WlDisplayStub) HandleDeleteId(ctx context.Context, id uint32) {}
+func (WlDisplayStub) HandleWlDisplayDeleteId(ctx context.Context, id uint32) {}
 
 func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -517,7 +517,7 @@ func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDisplayData).HandleError(ctx,
+				userData.(WlDisplayData).HandleWlDisplayError(ctx,
 					objectId, code, message,
 				)
 			}, nil
@@ -540,7 +540,7 @@ func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDisplayData).HandleDeleteId(ctx,
+				userData.(WlDisplayData).HandleWlDisplayDeleteId(ctx,
 					id,
 				)
 			}, nil
@@ -599,13 +599,13 @@ type WlRegistry struct {
 // Conn returns the underlying connection.
 func (o WlRegistry) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlRegistry) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlRegistry) UserData() WlRegistryData { return o.raw.UserData().(WlRegistryData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlRegistry) SetUserData(v WlRegistryData) { o.raw.SetUserData(v) }
 
 // Binds a new, client-created object to the server using the
@@ -628,7 +628,7 @@ type WlRegistryData interface {
 	// The event notifies the client that a global object with
 	// the given name is now available, and it implements the
 	// given version of the given interface.
-	HandleGlobal(ctx context.Context, name uint32, interface_ string, version uint32)
+	HandleWlRegistryGlobal(ctx context.Context, name uint32, interface_ string, version uint32)
 
 	// Notify the client of removed global objects.
 	//
@@ -640,15 +640,15 @@ type WlRegistryData interface {
 	// The object remains valid and requests to the object will be
 	// ignored until the client destroys it, to avoid races between
 	// the global going away and a client sending a request to it.
-	HandleGlobalRemove(ctx context.Context, name uint32)
+	HandleWlRegistryGlobalRemove(ctx context.Context, name uint32)
 }
 
 type WlRegistryStub struct{}
 
-func (WlRegistryStub) HandleGlobal(ctx context.Context, name uint32, interface_ string, version uint32) {
+func (WlRegistryStub) HandleWlRegistryGlobal(ctx context.Context, name uint32, interface_ string, version uint32) {
 }
 
-func (WlRegistryStub) HandleGlobalRemove(ctx context.Context, name uint32) {}
+func (WlRegistryStub) HandleWlRegistryGlobalRemove(ctx context.Context, name uint32) {}
 
 func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -676,7 +676,7 @@ func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlRegistryData).HandleGlobal(ctx,
+				userData.(WlRegistryData).HandleWlRegistryGlobal(ctx,
 					name, interface_, version,
 				)
 			}, nil
@@ -699,7 +699,7 @@ func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlRegistryData).HandleGlobalRemove(ctx,
+				userData.(WlRegistryData).HandleWlRegistryGlobalRemove(ctx,
 					name,
 				)
 			}, nil
@@ -734,23 +734,23 @@ type WlCallback struct {
 // Conn returns the underlying connection.
 func (o WlCallback) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlCallback) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlCallback) UserData() WlCallbackData { return o.raw.UserData().(WlCallbackData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlCallback) SetUserData(v WlCallbackData) { o.raw.SetUserData(v) }
 
 type WlCallbackData interface {
 	// Notify the client when the related request is done.
-	HandleDone(ctx context.Context, callbackData uint32)
+	HandleWlCallbackDone(ctx context.Context, callbackData uint32)
 }
 
 type WlCallbackStub struct{}
 
-func (WlCallbackStub) HandleDone(ctx context.Context, callbackData uint32) {}
+func (WlCallbackStub) HandleWlCallbackDone(ctx context.Context, callbackData uint32) {}
 
 func processEventWlCallback(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -772,7 +772,7 @@ func processEventWlCallback(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlCallbackData).HandleDone(ctx,
+				userData.(WlCallbackData).HandleWlCallbackDone(ctx,
 					callbackData,
 				)
 			}, nil
@@ -805,13 +805,13 @@ type WlCompositor struct {
 // Conn returns the underlying connection.
 func (o WlCompositor) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlCompositor) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlCompositor) UserData() WlCompositorData { return o.raw.UserData().(WlCompositorData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlCompositor) SetUserData(v WlCompositorData) { o.raw.SetUserData(v) }
 
 // Ask the compositor to create a new surface.
@@ -875,13 +875,13 @@ type WlShmPool struct {
 // Conn returns the underlying connection.
 func (o WlShmPool) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlShmPool) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlShmPool) UserData() WlShmPoolData { return o.raw.UserData().(WlShmPoolData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlShmPool) SetUserData(v WlShmPoolData) { o.raw.SetUserData(v) }
 
 // Create a wl_buffer object from the pool.
@@ -984,13 +984,13 @@ type WlShm struct {
 // Conn returns the underlying connection.
 func (o WlShm) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlShm) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlShm) UserData() WlShmData { return o.raw.UserData().(WlShmData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlShm) SetUserData(v WlShmData) { o.raw.SetUserData(v) }
 
 // Create a new wl_shm_pool object.
@@ -1029,12 +1029,12 @@ type WlShmData interface {
 	// Informs the client about a valid pixel format that
 	// can be used for buffers. Known formats include
 	// argb8888 and xrgb8888.
-	HandleFormat(ctx context.Context, format uint32)
+	HandleWlShmFormat(ctx context.Context, format uint32)
 }
 
 type WlShmStub struct{}
 
-func (WlShmStub) HandleFormat(ctx context.Context, format uint32) {}
+func (WlShmStub) HandleWlShmFormat(ctx context.Context, format uint32) {}
 
 func processEventWlShm(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -1054,7 +1054,7 @@ func processEventWlShm(o *raw.Object, op uint16, args []byte, fds []int) (raw.Di
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlShmData).HandleFormat(ctx,
+				userData.(WlShmData).HandleWlShmFormat(ctx,
 					format,
 				)
 			}, nil
@@ -1264,13 +1264,13 @@ type WlBuffer struct {
 // Conn returns the underlying connection.
 func (o WlBuffer) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlBuffer) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlBuffer) UserData() WlBufferData { return o.raw.UserData().(WlBufferData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlBuffer) SetUserData(v WlBufferData) { o.raw.SetUserData(v) }
 
 // Destroy a buffer. If and how you need to release the backing
@@ -1301,12 +1301,12 @@ type WlBufferData interface {
 	// this is possible, when the compositor maintains a copy of the
 	// wl_surface contents, e.g. as a GL texture. This is an important
 	// optimization for GL(ES) compositors with wl_shm clients.
-	HandleRelease(ctx context.Context)
+	HandleWlBufferRelease(ctx context.Context)
 }
 
 type WlBufferStub struct{}
 
-func (WlBufferStub) HandleRelease(ctx context.Context) {}
+func (WlBufferStub) HandleWlBufferRelease(ctx context.Context) {}
 
 func processEventWlBuffer(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -1322,7 +1322,7 @@ func processEventWlBuffer(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlBufferData).HandleRelease(ctx)
+				userData.(WlBufferData).HandleWlBufferRelease(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -1356,13 +1356,13 @@ type WlDataOffer struct {
 // Conn returns the underlying connection.
 func (o WlDataOffer) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlDataOffer) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlDataOffer) UserData() WlDataOfferData { return o.raw.UserData().(WlDataOfferData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlDataOffer) SetUserData(v WlDataOfferData) { o.raw.SetUserData(v) }
 
 // Indicate that the client can accept the given mime type, or
@@ -1494,13 +1494,13 @@ func (o WlDataOffer) SetActions(dndActions uint32, preferredAction uint32) {
 type WlDataOfferData interface {
 	// Sent immediately after creating the wl_data_offer object.  One
 	// event per offered mime type.
-	HandleOffer(ctx context.Context, mimeType string)
+	HandleWlDataOfferOffer(ctx context.Context, mimeType string)
 
 	// This event indicates the actions offered by the data source. It
 	// will be sent immediately after creating the wl_data_offer object,
 	// or anytime the source side changes its offered actions through
 	// wl_data_source.set_actions.
-	HandleSourceActions(ctx context.Context, sourceActions uint32)
+	HandleWlDataOfferSourceActions(ctx context.Context, sourceActions uint32)
 
 	// This event indicates the action selected by the compositor after
 	// matching the source/destination side actions. Only one action (or
@@ -1537,16 +1537,16 @@ type WlDataOfferData interface {
 	// user (e.g. popping up a menu with the available options). The
 	// final wl_data_offer.set_actions and wl_data_offer.accept requests
 	// must happen before the call to wl_data_offer.finish.
-	HandleAction(ctx context.Context, dndAction uint32)
+	HandleWlDataOfferAction(ctx context.Context, dndAction uint32)
 }
 
 type WlDataOfferStub struct{}
 
-func (WlDataOfferStub) HandleOffer(ctx context.Context, mimeType string) {}
+func (WlDataOfferStub) HandleWlDataOfferOffer(ctx context.Context, mimeType string) {}
 
-func (WlDataOfferStub) HandleSourceActions(ctx context.Context, sourceActions uint32) {}
+func (WlDataOfferStub) HandleWlDataOfferSourceActions(ctx context.Context, sourceActions uint32) {}
 
-func (WlDataOfferStub) HandleAction(ctx context.Context, dndAction uint32) {}
+func (WlDataOfferStub) HandleWlDataOfferAction(ctx context.Context, dndAction uint32) {}
 
 func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -1566,7 +1566,7 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataOfferData).HandleOffer(ctx,
+				userData.(WlDataOfferData).HandleWlDataOfferOffer(ctx,
 					mimeType,
 				)
 			}, nil
@@ -1589,7 +1589,7 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataOfferData).HandleSourceActions(ctx,
+				userData.(WlDataOfferData).HandleWlDataOfferSourceActions(ctx,
 					sourceActions,
 				)
 			}, nil
@@ -1612,7 +1612,7 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataOfferData).HandleAction(ctx,
+				userData.(WlDataOfferData).HandleWlDataOfferAction(ctx,
 					dndAction,
 				)
 			}, nil
@@ -1653,13 +1653,13 @@ type WlDataSource struct {
 // Conn returns the underlying connection.
 func (o WlDataSource) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlDataSource) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlDataSource) UserData() WlDataSourceData { return o.raw.UserData().(WlDataSourceData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlDataSource) SetUserData(v WlDataSourceData) { o.raw.SetUserData(v) }
 
 // This request adds a mime type to the set of mime types
@@ -1713,12 +1713,12 @@ type WlDataSourceData interface {
 	// a target does not accept any of the offered types, type is NULL.
 	//
 	// Used for feedback during drag-and-drop.
-	HandleTarget(ctx context.Context, mimeType wlcl.NullString)
+	HandleWlDataSourceTarget(ctx context.Context, mimeType wlcl.NullString)
 
 	// Request for data from the client.  Send the data as the
 	// specified mime type over the passed file descriptor, then
 	// close it.
-	HandleSend(ctx context.Context, mimeType string, fd int)
+	HandleWlDataSourceSend(ctx context.Context, mimeType string, fd int)
 
 	// This data source is no longer valid. There are several reasons why
 	// this could happen:
@@ -1740,7 +1740,7 @@ type WlDataSourceData interface {
 	// For objects of version 2 or older, wl_data_source.cancelled will
 	// only be emitted if the data source was replaced by another data
 	// source.
-	HandleCancelled(ctx context.Context)
+	HandleWlDataSourceCancelled(ctx context.Context)
 
 	// The user performed the drop action. This event does not indicate
 	// acceptance, wl_data_source.cancelled may still be emitted afterwards
@@ -1751,7 +1751,7 @@ type WlDataSourceData interface {
 	//
 	// Note that the data_source may still be used in the future and should
 	// not be destroyed here.
-	HandleDndDropPerformed(ctx context.Context)
+	HandleWlDataSourceDndDropPerformed(ctx context.Context)
 
 	// The drop destination finished interoperating with this data
 	// source, so the client is now free to destroy this data source and
@@ -1759,7 +1759,7 @@ type WlDataSourceData interface {
 	//
 	// If the action used to perform the operation was "move", the
 	// source can now delete the transferred data.
-	HandleDndFinished(ctx context.Context)
+	HandleWlDataSourceDndFinished(ctx context.Context)
 
 	// This event indicates the action selected by the compositor after
 	// matching the source/destination side actions. Only one action (or
@@ -1786,22 +1786,22 @@ type WlDataSourceData interface {
 	//
 	// Clients can trigger cursor surface changes from this point, so
 	// they reflect the current action.
-	HandleAction(ctx context.Context, dndAction uint32)
+	HandleWlDataSourceAction(ctx context.Context, dndAction uint32)
 }
 
 type WlDataSourceStub struct{}
 
-func (WlDataSourceStub) HandleTarget(ctx context.Context, mimeType wlcl.NullString) {}
+func (WlDataSourceStub) HandleWlDataSourceTarget(ctx context.Context, mimeType wlcl.NullString) {}
 
-func (WlDataSourceStub) HandleSend(ctx context.Context, mimeType string, fd int) {}
+func (WlDataSourceStub) HandleWlDataSourceSend(ctx context.Context, mimeType string, fd int) {}
 
-func (WlDataSourceStub) HandleCancelled(ctx context.Context) {}
+func (WlDataSourceStub) HandleWlDataSourceCancelled(ctx context.Context) {}
 
-func (WlDataSourceStub) HandleDndDropPerformed(ctx context.Context) {}
+func (WlDataSourceStub) HandleWlDataSourceDndDropPerformed(ctx context.Context) {}
 
-func (WlDataSourceStub) HandleDndFinished(ctx context.Context) {}
+func (WlDataSourceStub) HandleWlDataSourceDndFinished(ctx context.Context) {}
 
-func (WlDataSourceStub) HandleAction(ctx context.Context, dndAction uint32) {}
+func (WlDataSourceStub) HandleWlDataSourceAction(ctx context.Context, dndAction uint32) {}
 
 func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -1821,7 +1821,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataSourceData).HandleTarget(ctx,
+				userData.(WlDataSourceData).HandleWlDataSourceTarget(ctx,
 					wlcl.NullString(mimeType),
 				)
 			}, nil
@@ -1848,7 +1848,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataSourceData).HandleSend(ctx,
+				userData.(WlDataSourceData).HandleWlDataSourceSend(ctx,
 					mimeType, fd,
 				)
 			}, nil
@@ -1867,7 +1867,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataSourceData).HandleCancelled(ctx)
+				userData.(WlDataSourceData).HandleWlDataSourceCancelled(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -1884,7 +1884,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataSourceData).HandleDndDropPerformed(ctx)
+				userData.(WlDataSourceData).HandleWlDataSourceDndDropPerformed(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -1901,7 +1901,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataSourceData).HandleDndFinished(ctx)
+				userData.(WlDataSourceData).HandleWlDataSourceDndFinished(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -1922,7 +1922,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataSourceData).HandleAction(ctx,
+				userData.(WlDataSourceData).HandleWlDataSourceAction(ctx,
 					dndAction,
 				)
 			}, nil
@@ -1962,13 +1962,13 @@ type WlDataDevice struct {
 // Conn returns the underlying connection.
 func (o WlDataDevice) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlDataDevice) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlDataDevice) UserData() WlDataDeviceData { return o.raw.UserData().(WlDataDeviceData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlDataDevice) SetUserData(v WlDataDeviceData) { o.raw.SetUserData(v) }
 
 // This request asks the compositor to start a drag-and-drop
@@ -2050,24 +2050,24 @@ type WlDataDeviceData interface {
 	// following the data_device.data_offer event, the new data_offer
 	// object will send out data_offer.offer events to describe the
 	// mime types it offers.
-	HandleDataOffer(ctx context.Context, id WlDataOffer)
+	HandleWlDataDeviceDataOffer(ctx context.Context, id WlDataOffer)
 
 	// This event is sent when an active drag-and-drop pointer enters
 	// a surface owned by the client.  The position of the pointer at
 	// enter time is provided by the x and y arguments, in surface-local
 	// coordinates.
-	HandleEnter(ctx context.Context, serial uint32, surface WlSurface, x float32, y float32, id WlDataOffer)
+	HandleWlDataDeviceEnter(ctx context.Context, serial uint32, surface WlSurface, x float32, y float32, id WlDataOffer)
 
 	// This event is sent when the drag-and-drop pointer leaves the
 	// surface and the session ends.  The client must destroy the
 	// wl_data_offer introduced at enter time at this point.
-	HandleLeave(ctx context.Context)
+	HandleWlDataDeviceLeave(ctx context.Context)
 
 	// This event is sent when the drag-and-drop pointer moves within
 	// the currently focused surface. The new position of the pointer
 	// is provided by the x and y arguments, in surface-local
 	// coordinates.
-	HandleMotion(ctx context.Context, time uint32, x float32, y float32)
+	HandleWlDataDeviceMotion(ctx context.Context, time uint32, x float32, y float32)
 
 	// The event is sent when a drag-and-drop operation is ended
 	// because the implicit grab is removed.
@@ -2082,7 +2082,7 @@ type WlDataDeviceData interface {
 	// final. The drag-and-drop destination is expected to perform one last
 	// wl_data_offer.set_actions request, or wl_data_offer.destroy in order
 	// to cancel the operation.
-	HandleDrop(ctx context.Context)
+	HandleWlDataDeviceDrop(ctx context.Context)
 
 	// The selection event is sent out to notify the client of a new
 	// wl_data_offer for the selection for this device.  The
@@ -2096,23 +2096,24 @@ type WlDataDeviceData interface {
 	// keyboard focus within the same client doesn't mean a new selection
 	// will be sent.  The client must destroy the previous selection
 	// data_offer, if any, upon receiving this event.
-	HandleSelection(ctx context.Context, id WlDataOffer)
+	HandleWlDataDeviceSelection(ctx context.Context, id WlDataOffer)
 }
 
 type WlDataDeviceStub struct{}
 
-func (WlDataDeviceStub) HandleDataOffer(ctx context.Context, id WlDataOffer) {}
+func (WlDataDeviceStub) HandleWlDataDeviceDataOffer(ctx context.Context, id WlDataOffer) {}
 
-func (WlDataDeviceStub) HandleEnter(ctx context.Context, serial uint32, surface WlSurface, x float32, y float32, id WlDataOffer) {
+func (WlDataDeviceStub) HandleWlDataDeviceEnter(ctx context.Context, serial uint32, surface WlSurface, x float32, y float32, id WlDataOffer) {
 }
 
-func (WlDataDeviceStub) HandleLeave(ctx context.Context) {}
+func (WlDataDeviceStub) HandleWlDataDeviceLeave(ctx context.Context) {}
 
-func (WlDataDeviceStub) HandleMotion(ctx context.Context, time uint32, x float32, y float32) {}
+func (WlDataDeviceStub) HandleWlDataDeviceMotion(ctx context.Context, time uint32, x float32, y float32) {
+}
 
-func (WlDataDeviceStub) HandleDrop(ctx context.Context) {}
+func (WlDataDeviceStub) HandleWlDataDeviceDrop(ctx context.Context) {}
 
-func (WlDataDeviceStub) HandleSelection(ctx context.Context, id WlDataOffer) {}
+func (WlDataDeviceStub) HandleWlDataDeviceSelection(ctx context.Context, id WlDataOffer) {}
 
 func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -2132,7 +2133,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataDeviceData).HandleDataOffer(ctx,
+				userData.(WlDataDeviceData).HandleWlDataDeviceDataOffer(ctx,
 					As[WlDataOffer](id),
 				)
 			}, nil
@@ -2171,7 +2172,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataDeviceData).HandleEnter(ctx,
+				userData.(WlDataDeviceData).HandleWlDataDeviceEnter(ctx,
 					serial, As[WlSurface](surface), x, y, As[WlDataOffer](id),
 				)
 			}, nil
@@ -2190,7 +2191,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataDeviceData).HandleLeave(ctx)
+				userData.(WlDataDeviceData).HandleWlDataDeviceLeave(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -2219,7 +2220,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataDeviceData).HandleMotion(ctx,
+				userData.(WlDataDeviceData).HandleWlDataDeviceMotion(ctx,
 					time, x, y,
 				)
 			}, nil
@@ -2238,7 +2239,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataDeviceData).HandleDrop(ctx)
+				userData.(WlDataDeviceData).HandleWlDataDeviceDrop(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -2259,7 +2260,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlDataDeviceData).HandleSelection(ctx,
+				userData.(WlDataDeviceData).HandleWlDataDeviceSelection(ctx,
 					As[WlDataOffer](id),
 				)
 			}, nil
@@ -2304,15 +2305,15 @@ type WlDataDeviceManager struct {
 // Conn returns the underlying connection.
 func (o WlDataDeviceManager) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlDataDeviceManager) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlDataDeviceManager) UserData() WlDataDeviceManagerData {
 	return o.raw.UserData().(WlDataDeviceManagerData)
 }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlDataDeviceManager) SetUserData(v WlDataDeviceManagerData) { o.raw.SetUserData(v) }
 
 // Create a new data source.
@@ -2409,13 +2410,13 @@ type WlShell struct {
 // Conn returns the underlying connection.
 func (o WlShell) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlShell) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlShell) UserData() WlShellData { return o.raw.UserData().(WlShellData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlShell) SetUserData(v WlShellData) { o.raw.SetUserData(v) }
 
 // Create a shell surface for an existing surface. This gives
@@ -2480,13 +2481,13 @@ type WlShellSurface struct {
 // Conn returns the underlying connection.
 func (o WlShellSurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlShellSurface) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlShellSurface) UserData() WlShellSurfaceData { return o.raw.UserData().(WlShellSurfaceData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlShellSurface) SetUserData(v WlShellSurfaceData) { o.raw.SetUserData(v) }
 
 // A client must respond to a ping event with a pong request or
@@ -2708,7 +2709,7 @@ func (o WlShellSurface) SetClass(class string) {
 type WlShellSurfaceData interface {
 	// Ping a client to check if it is receiving events and sending
 	// requests. A client is expected to reply with a pong request.
-	HandlePing(ctx context.Context, serial uint32)
+	HandleWlShellSurfacePing(ctx context.Context, serial uint32)
 
 	// The configure event asks the client to resize its surface.
 	//
@@ -2727,22 +2728,22 @@ type WlShellSurfaceData interface {
 	//
 	// The width and height arguments specify the size of the window
 	// in surface-local coordinates.
-	HandleConfigure(ctx context.Context, edges uint32, width int32, height int32)
+	HandleWlShellSurfaceConfigure(ctx context.Context, edges uint32, width int32, height int32)
 
 	// The popup_done event is sent out when a popup grab is broken,
 	// that is, when the user clicks a surface that doesn't belong
 	// to the client owning the popup surface.
-	HandlePopupDone(ctx context.Context)
+	HandleWlShellSurfacePopupDone(ctx context.Context)
 }
 
 type WlShellSurfaceStub struct{}
 
-func (WlShellSurfaceStub) HandlePing(ctx context.Context, serial uint32) {}
+func (WlShellSurfaceStub) HandleWlShellSurfacePing(ctx context.Context, serial uint32) {}
 
-func (WlShellSurfaceStub) HandleConfigure(ctx context.Context, edges uint32, width int32, height int32) {
+func (WlShellSurfaceStub) HandleWlShellSurfaceConfigure(ctx context.Context, edges uint32, width int32, height int32) {
 }
 
-func (WlShellSurfaceStub) HandlePopupDone(ctx context.Context) {}
+func (WlShellSurfaceStub) HandleWlShellSurfacePopupDone(ctx context.Context) {}
 
 func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -2762,7 +2763,7 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlShellSurfaceData).HandlePing(ctx,
+				userData.(WlShellSurfaceData).HandleWlShellSurfacePing(ctx,
 					serial,
 				)
 			}, nil
@@ -2793,7 +2794,7 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlShellSurfaceData).HandleConfigure(ctx,
+				userData.(WlShellSurfaceData).HandleWlShellSurfaceConfigure(ctx,
 					edges, width, height,
 				)
 			}, nil
@@ -2812,7 +2813,7 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlShellSurfaceData).HandlePopupDone(ctx)
+				userData.(WlShellSurfaceData).HandleWlShellSurfacePopupDone(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -2914,13 +2915,13 @@ type WlSurface struct {
 // Conn returns the underlying connection.
 func (o WlSurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlSurface) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlSurface) UserData() WlSurfaceData { return o.raw.UserData().(WlSurfaceData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlSurface) SetUserData(v WlSurfaceData) { o.raw.SetUserData(v) }
 
 // Deletes the surface and invalidates its object ID.
@@ -3358,7 +3359,7 @@ type WlSurfaceData interface {
 	// output.
 	//
 	// Note that a surface may be overlapping with zero or more outputs.
-	HandleEnter(ctx context.Context, output WlOutput)
+	HandleWlSurfaceEnter(ctx context.Context, output WlOutput)
 
 	// This is emitted whenever a surface's creation, movement, or resizing
 	// results in it no longer having any part of it within the scanout region
@@ -3369,7 +3370,7 @@ type WlSurfaceData interface {
 	// has been sent, and the compositor might expect new surface content
 	// updates even if no enter event has been sent. The frame event should be
 	// used instead.
-	HandleLeave(ctx context.Context, output WlOutput)
+	HandleWlSurfaceLeave(ctx context.Context, output WlOutput)
 
 	// This event indicates the preferred buffer scale for this surface. It is
 	// sent whenever the compositor's preference changes.
@@ -3383,7 +3384,7 @@ type WlSurfaceData interface {
 	// buffer.
 	//
 	// The compositor shall emit a scale value greater than 0.
-	HandlePreferredBufferScale(ctx context.Context, factor int32)
+	HandleWlSurfacePreferredBufferScale(ctx context.Context, factor int32)
 
 	// This event indicates the preferred buffer transform for this surface.
 	// It is sent whenever the compositor's preference changes.
@@ -3394,18 +3395,18 @@ type WlSurfaceData interface {
 	// Applying this transformation to the surface buffer contents and using
 	// wl_surface.set_buffer_transform might allow the compositor to use the
 	// surface buffer more efficiently.
-	HandlePreferredBufferTransform(ctx context.Context, transform uint32)
+	HandleWlSurfacePreferredBufferTransform(ctx context.Context, transform uint32)
 }
 
 type WlSurfaceStub struct{}
 
-func (WlSurfaceStub) HandleEnter(ctx context.Context, output WlOutput) {}
+func (WlSurfaceStub) HandleWlSurfaceEnter(ctx context.Context, output WlOutput) {}
 
-func (WlSurfaceStub) HandleLeave(ctx context.Context, output WlOutput) {}
+func (WlSurfaceStub) HandleWlSurfaceLeave(ctx context.Context, output WlOutput) {}
 
-func (WlSurfaceStub) HandlePreferredBufferScale(ctx context.Context, factor int32) {}
+func (WlSurfaceStub) HandleWlSurfacePreferredBufferScale(ctx context.Context, factor int32) {}
 
-func (WlSurfaceStub) HandlePreferredBufferTransform(ctx context.Context, transform uint32) {}
+func (WlSurfaceStub) HandleWlSurfacePreferredBufferTransform(ctx context.Context, transform uint32) {}
 
 func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -3425,7 +3426,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlSurfaceData).HandleEnter(ctx,
+				userData.(WlSurfaceData).HandleWlSurfaceEnter(ctx,
 					As[WlOutput](output),
 				)
 			}, nil
@@ -3448,7 +3449,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlSurfaceData).HandleLeave(ctx,
+				userData.(WlSurfaceData).HandleWlSurfaceLeave(ctx,
 					As[WlOutput](output),
 				)
 			}, nil
@@ -3471,7 +3472,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlSurfaceData).HandlePreferredBufferScale(ctx,
+				userData.(WlSurfaceData).HandleWlSurfacePreferredBufferScale(ctx,
 					factor,
 				)
 			}, nil
@@ -3494,7 +3495,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlSurfaceData).HandlePreferredBufferTransform(ctx,
+				userData.(WlSurfaceData).HandleWlSurfacePreferredBufferTransform(ctx,
 					transform,
 				)
 			}, nil
@@ -3537,13 +3538,13 @@ type WlSeat struct {
 // Conn returns the underlying connection.
 func (o WlSeat) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlSeat) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlSeat) UserData() WlSeatData { return o.raw.UserData().(WlSeatData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlSeat) SetUserData(v WlSeatData) { o.raw.SetUserData(v) }
 
 // The ID provided will be initialized to the wl_pointer interface
@@ -3640,7 +3641,7 @@ type WlSeatData interface {
 	//
 	// The above behavior also applies to wl_keyboard and wl_touch with the
 	// keyboard and touch capabilities, respectively.
-	HandleCapabilities(ctx context.Context, capabilities uint32)
+	HandleWlSeatCapabilities(ctx context.Context, capabilities uint32)
 
 	// In a multi-seat configuration the seat name can be used by clients to
 	// help identify which physical devices the seat represents.
@@ -3658,14 +3659,14 @@ type WlSeatData interface {
 	//
 	// Compositors may re-use the same seat name if the wl_seat global is
 	// destroyed and re-created later.
-	HandleName(ctx context.Context, name string)
+	HandleWlSeatName(ctx context.Context, name string)
 }
 
 type WlSeatStub struct{}
 
-func (WlSeatStub) HandleCapabilities(ctx context.Context, capabilities uint32) {}
+func (WlSeatStub) HandleWlSeatCapabilities(ctx context.Context, capabilities uint32) {}
 
-func (WlSeatStub) HandleName(ctx context.Context, name string) {}
+func (WlSeatStub) HandleWlSeatName(ctx context.Context, name string) {}
 
 func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -3685,7 +3686,7 @@ func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.D
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlSeatData).HandleCapabilities(ctx,
+				userData.(WlSeatData).HandleWlSeatCapabilities(ctx,
 					capabilities,
 				)
 			}, nil
@@ -3708,7 +3709,7 @@ func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.D
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlSeatData).HandleName(ctx,
+				userData.(WlSeatData).HandleWlSeatName(ctx,
 					name,
 				)
 			}, nil
@@ -3759,13 +3760,13 @@ type WlPointer struct {
 // Conn returns the underlying connection.
 func (o WlPointer) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlPointer) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlPointer) UserData() WlPointerData { return o.raw.UserData().(WlPointerData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlPointer) SetUserData(v WlPointerData) { o.raw.SetUserData(v) }
 
 // Set the pointer surface, i.e., the surface that contains the
@@ -3835,19 +3836,19 @@ type WlPointerData interface {
 	// When a seat's focus enters a surface, the pointer image
 	// is undefined and a client should respond to this event by setting
 	// an appropriate pointer image with the set_cursor request.
-	HandleEnter(ctx context.Context, serial uint32, surface WlSurface, surfaceX float32, surfaceY float32)
+	HandleWlPointerEnter(ctx context.Context, serial uint32, surface WlSurface, surfaceX float32, surfaceY float32)
 
 	// Notification that this seat's pointer is no longer focused on
 	// a certain surface.
 	//
 	// The leave notification is sent before the enter notification
 	// for the new focus.
-	HandleLeave(ctx context.Context, serial uint32, surface WlSurface)
+	HandleWlPointerLeave(ctx context.Context, serial uint32, surface WlSurface)
 
 	// Notification of pointer location change. The arguments
 	// surface_x and surface_y are the location relative to the
 	// focused surface.
-	HandleMotion(ctx context.Context, time uint32, surfaceX float32, surfaceY float32)
+	HandleWlPointerMotion(ctx context.Context, time uint32, surfaceX float32, surfaceY float32)
 
 	// Mouse button click and release notifications.
 	//
@@ -3863,7 +3864,7 @@ type WlPointerData interface {
 	// kernel's event code list. All other button codes above 0xFFFF are
 	// currently undefined but may be used in future versions of this
 	// protocol.
-	HandleButton(ctx context.Context, serial uint32, time uint32, button uint32, state uint32)
+	HandleWlPointerButton(ctx context.Context, serial uint32, time uint32, button uint32, state uint32)
 
 	// Scroll and other axis notifications.
 	//
@@ -3881,7 +3882,7 @@ type WlPointerData interface {
 	//
 	// When applicable, a client can transform its content relative to the
 	// scroll distance.
-	HandleAxis(ctx context.Context, time uint32, axis uint32, value float32)
+	HandleWlPointerAxis(ctx context.Context, time uint32, axis uint32, value float32)
 
 	// Indicates the end of a set of events that logically belong together.
 	// A client is expected to accumulate the data in all events within the
@@ -3917,7 +3918,7 @@ type WlPointerData interface {
 	// Compositor-specific policies may require the wl_pointer.leave and
 	// wl_pointer.enter event being split across multiple wl_pointer.frame
 	// groups.
-	HandleFrame(ctx context.Context)
+	HandleWlPointerFrame(ctx context.Context)
 
 	// Source information for scroll and other axes.
 	//
@@ -3944,7 +3945,7 @@ type WlPointerData interface {
 	//
 	// The order of wl_pointer.axis_discrete and wl_pointer.axis_source is
 	// not guaranteed.
-	HandleAxisSource(ctx context.Context, axisSource uint32)
+	HandleWlPointerAxisSource(ctx context.Context, axisSource uint32)
 
 	// Stop notification for scroll and other axes.
 	//
@@ -3960,7 +3961,7 @@ type WlPointerData interface {
 	// The timestamp is to be interpreted identical to the timestamp in the
 	// wl_pointer.axis event. The timestamp value may be the same as a
 	// preceding wl_pointer.axis event.
-	HandleAxisStop(ctx context.Context, time uint32, axis uint32)
+	HandleWlPointerAxisStop(ctx context.Context, time uint32, axis uint32)
 
 	// Discrete step information for scroll and other axes.
 	//
@@ -3992,7 +3993,7 @@ type WlPointerData interface {
 	//
 	// The order of wl_pointer.axis_discrete and wl_pointer.axis_source is
 	// not guaranteed.
-	HandleAxisDiscrete(ctx context.Context, axis uint32, discrete int32)
+	HandleWlPointerAxisDiscrete(ctx context.Context, axis uint32, discrete int32)
 
 	// Discrete high-resolution scroll information.
 	//
@@ -4015,7 +4016,7 @@ type WlPointerData interface {
 	//
 	// The order of wl_pointer.axis_value120 and wl_pointer.axis_source is
 	// not guaranteed.
-	HandleAxisValue120(ctx context.Context, axis uint32, value120 int32)
+	HandleWlPointerAxisValue120(ctx context.Context, axis uint32, value120 int32)
 
 	// Relative directional information of the entity causing the axis
 	// motion.
@@ -4052,35 +4053,36 @@ type WlPointerData interface {
 	// The order of wl_pointer.axis_relative_direction,
 	// wl_pointer.axis_discrete and wl_pointer.axis_source is not
 	// guaranteed.
-	HandleAxisRelativeDirection(ctx context.Context, axis uint32, direction uint32)
+	HandleWlPointerAxisRelativeDirection(ctx context.Context, axis uint32, direction uint32)
 }
 
 type WlPointerStub struct{}
 
-func (WlPointerStub) HandleEnter(ctx context.Context, serial uint32, surface WlSurface, surfaceX float32, surfaceY float32) {
+func (WlPointerStub) HandleWlPointerEnter(ctx context.Context, serial uint32, surface WlSurface, surfaceX float32, surfaceY float32) {
 }
 
-func (WlPointerStub) HandleLeave(ctx context.Context, serial uint32, surface WlSurface) {}
+func (WlPointerStub) HandleWlPointerLeave(ctx context.Context, serial uint32, surface WlSurface) {}
 
-func (WlPointerStub) HandleMotion(ctx context.Context, time uint32, surfaceX float32, surfaceY float32) {
+func (WlPointerStub) HandleWlPointerMotion(ctx context.Context, time uint32, surfaceX float32, surfaceY float32) {
 }
 
-func (WlPointerStub) HandleButton(ctx context.Context, serial uint32, time uint32, button uint32, state uint32) {
+func (WlPointerStub) HandleWlPointerButton(ctx context.Context, serial uint32, time uint32, button uint32, state uint32) {
 }
 
-func (WlPointerStub) HandleAxis(ctx context.Context, time uint32, axis uint32, value float32) {}
+func (WlPointerStub) HandleWlPointerAxis(ctx context.Context, time uint32, axis uint32, value float32) {
+}
 
-func (WlPointerStub) HandleFrame(ctx context.Context) {}
+func (WlPointerStub) HandleWlPointerFrame(ctx context.Context) {}
 
-func (WlPointerStub) HandleAxisSource(ctx context.Context, axisSource uint32) {}
+func (WlPointerStub) HandleWlPointerAxisSource(ctx context.Context, axisSource uint32) {}
 
-func (WlPointerStub) HandleAxisStop(ctx context.Context, time uint32, axis uint32) {}
+func (WlPointerStub) HandleWlPointerAxisStop(ctx context.Context, time uint32, axis uint32) {}
 
-func (WlPointerStub) HandleAxisDiscrete(ctx context.Context, axis uint32, discrete int32) {}
+func (WlPointerStub) HandleWlPointerAxisDiscrete(ctx context.Context, axis uint32, discrete int32) {}
 
-func (WlPointerStub) HandleAxisValue120(ctx context.Context, axis uint32, value120 int32) {}
+func (WlPointerStub) HandleWlPointerAxisValue120(ctx context.Context, axis uint32, value120 int32) {}
 
-func (WlPointerStub) HandleAxisRelativeDirection(ctx context.Context, axis uint32, direction uint32) {
+func (WlPointerStub) HandleWlPointerAxisRelativeDirection(ctx context.Context, axis uint32, direction uint32) {
 }
 
 func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
@@ -4113,7 +4115,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleEnter(ctx,
+				userData.(WlPointerData).HandleWlPointerEnter(ctx,
 					serial, As[WlSurface](surface), surfaceX, surfaceY,
 				)
 			}, nil
@@ -4140,7 +4142,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleLeave(ctx,
+				userData.(WlPointerData).HandleWlPointerLeave(ctx,
 					serial, As[WlSurface](surface),
 				)
 			}, nil
@@ -4171,7 +4173,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleMotion(ctx,
+				userData.(WlPointerData).HandleWlPointerMotion(ctx,
 					time, surfaceX, surfaceY,
 				)
 			}, nil
@@ -4206,7 +4208,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleButton(ctx,
+				userData.(WlPointerData).HandleWlPointerButton(ctx,
 					serial, time, button, state,
 				)
 			}, nil
@@ -4237,7 +4239,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleAxis(ctx,
+				userData.(WlPointerData).HandleWlPointerAxis(ctx,
 					time, axis, value,
 				)
 			}, nil
@@ -4256,7 +4258,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleFrame(ctx)
+				userData.(WlPointerData).HandleWlPointerFrame(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -4277,7 +4279,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleAxisSource(ctx,
+				userData.(WlPointerData).HandleWlPointerAxisSource(ctx,
 					axisSource,
 				)
 			}, nil
@@ -4304,7 +4306,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleAxisStop(ctx,
+				userData.(WlPointerData).HandleWlPointerAxisStop(ctx,
 					time, axis,
 				)
 			}, nil
@@ -4331,7 +4333,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleAxisDiscrete(ctx,
+				userData.(WlPointerData).HandleWlPointerAxisDiscrete(ctx,
 					axis, discrete,
 				)
 			}, nil
@@ -4358,7 +4360,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleAxisValue120(ctx,
+				userData.(WlPointerData).HandleWlPointerAxisValue120(ctx,
 					axis, value120,
 				)
 			}, nil
@@ -4385,7 +4387,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlPointerData).HandleAxisRelativeDirection(ctx,
+				userData.(WlPointerData).HandleWlPointerAxisRelativeDirection(ctx,
 					axis, direction,
 				)
 			}, nil
@@ -4474,13 +4476,13 @@ type WlKeyboard struct {
 // Conn returns the underlying connection.
 func (o WlKeyboard) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlKeyboard) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlKeyboard) UserData() WlKeyboardData { return o.raw.UserData().(WlKeyboardData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlKeyboard) SetUserData(v WlKeyboardData) { o.raw.SetUserData(v) }
 
 func (o WlKeyboard) Release() {
@@ -4499,7 +4501,7 @@ type WlKeyboardData interface {
 	//
 	// From version 7 onwards, the fd must be mapped with MAP_PRIVATE by
 	// the recipient, as MAP_SHARED may fail.
-	HandleKeymap(ctx context.Context, format uint32, fd int, size uint32)
+	HandleWlKeyboardKeymap(ctx context.Context, format uint32, fd int, size uint32)
 
 	// Notification that this seat's keyboard focus is on a certain
 	// surface.
@@ -4514,7 +4516,7 @@ type WlKeyboardData interface {
 	//
 	// Clients should not use the list of pressed keys to emulate key-press
 	// events. The order of keys in the list is unspecified.
-	HandleEnter(ctx context.Context, serial uint32, surface WlSurface, keys []byte)
+	HandleWlKeyboardEnter(ctx context.Context, serial uint32, surface WlSurface, keys []byte)
 
 	// Notification that this seat's keyboard focus is no longer on
 	// a certain surface.
@@ -4526,7 +4528,7 @@ type WlKeyboardData interface {
 	// defaults. The compositor must not send this event if the active surface
 	// of the wl_keyboard was not equal to the surface argument immediately
 	// before this event.
-	HandleLeave(ctx context.Context, serial uint32, surface WlSurface)
+	HandleWlKeyboardLeave(ctx context.Context, serial uint32, surface WlSurface)
 
 	// A key was pressed or released.
 	// The time argument is a timestamp with millisecond
@@ -4551,7 +4553,7 @@ type WlKeyboardData interface {
 	// key state when a wl_keyboard.repeat_info event with a rate argument of
 	// 0 has been received. This allows the compositor to take over the
 	// responsibility of key repetition.
-	HandleKey(ctx context.Context, serial uint32, time uint32, key uint32, state uint32)
+	HandleWlKeyboardKey(ctx context.Context, serial uint32, time uint32, key uint32, state uint32)
 
 	// Notifies clients that the modifier and/or group state has
 	// changed, and it should update its local state.
@@ -4566,7 +4568,7 @@ type WlKeyboardData interface {
 	//
 	// In the wl_keyboard logical state, this event updates the modifiers and
 	// group.
-	HandleModifiers(ctx context.Context, serial uint32, modsDepressed uint32, modsLatched uint32, modsLocked uint32, group uint32)
+	HandleWlKeyboardModifiers(ctx context.Context, serial uint32, modsDepressed uint32, modsLatched uint32, modsLocked uint32, group uint32)
 
 	// Informs the client about the keyboard's repeat rate and delay.
 	//
@@ -4580,25 +4582,26 @@ type WlKeyboardData interface {
 	// This event can be sent later on as well with a new value if necessary,
 	// so clients should continue listening for the event past the creation
 	// of wl_keyboard.
-	HandleRepeatInfo(ctx context.Context, rate int32, delay int32)
+	HandleWlKeyboardRepeatInfo(ctx context.Context, rate int32, delay int32)
 }
 
 type WlKeyboardStub struct{}
 
-func (WlKeyboardStub) HandleKeymap(ctx context.Context, format uint32, fd int, size uint32) {}
-
-func (WlKeyboardStub) HandleEnter(ctx context.Context, serial uint32, surface WlSurface, keys []byte) {
+func (WlKeyboardStub) HandleWlKeyboardKeymap(ctx context.Context, format uint32, fd int, size uint32) {
 }
 
-func (WlKeyboardStub) HandleLeave(ctx context.Context, serial uint32, surface WlSurface) {}
-
-func (WlKeyboardStub) HandleKey(ctx context.Context, serial uint32, time uint32, key uint32, state uint32) {
+func (WlKeyboardStub) HandleWlKeyboardEnter(ctx context.Context, serial uint32, surface WlSurface, keys []byte) {
 }
 
-func (WlKeyboardStub) HandleModifiers(ctx context.Context, serial uint32, modsDepressed uint32, modsLatched uint32, modsLocked uint32, group uint32) {
+func (WlKeyboardStub) HandleWlKeyboardLeave(ctx context.Context, serial uint32, surface WlSurface) {}
+
+func (WlKeyboardStub) HandleWlKeyboardKey(ctx context.Context, serial uint32, time uint32, key uint32, state uint32) {
 }
 
-func (WlKeyboardStub) HandleRepeatInfo(ctx context.Context, rate int32, delay int32) {}
+func (WlKeyboardStub) HandleWlKeyboardModifiers(ctx context.Context, serial uint32, modsDepressed uint32, modsLatched uint32, modsLocked uint32, group uint32) {
+}
+
+func (WlKeyboardStub) HandleWlKeyboardRepeatInfo(ctx context.Context, rate int32, delay int32) {}
 
 func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -4626,7 +4629,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlKeyboardData).HandleKeymap(ctx,
+				userData.(WlKeyboardData).HandleWlKeyboardKeymap(ctx,
 					format, fd, size,
 				)
 			}, nil
@@ -4657,7 +4660,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlKeyboardData).HandleEnter(ctx,
+				userData.(WlKeyboardData).HandleWlKeyboardEnter(ctx,
 					serial, As[WlSurface](surface), keys,
 				)
 			}, nil
@@ -4684,7 +4687,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlKeyboardData).HandleLeave(ctx,
+				userData.(WlKeyboardData).HandleWlKeyboardLeave(ctx,
 					serial, As[WlSurface](surface),
 				)
 			}, nil
@@ -4719,7 +4722,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlKeyboardData).HandleKey(ctx,
+				userData.(WlKeyboardData).HandleWlKeyboardKey(ctx,
 					serial, time, key, state,
 				)
 			}, nil
@@ -4758,7 +4761,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlKeyboardData).HandleModifiers(ctx,
+				userData.(WlKeyboardData).HandleWlKeyboardModifiers(ctx,
 					serial, modsDepressed, modsLatched, modsLocked, group,
 				)
 			}, nil
@@ -4785,7 +4788,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlKeyboardData).HandleRepeatInfo(ctx,
+				userData.(WlKeyboardData).HandleWlKeyboardRepeatInfo(ctx,
 					rate, delay,
 				)
 			}, nil
@@ -4845,13 +4848,13 @@ type WlTouch struct {
 // Conn returns the underlying connection.
 func (o WlTouch) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlTouch) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlTouch) UserData() WlTouchData { return o.raw.UserData().(WlTouchData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlTouch) SetUserData(v WlTouchData) { o.raw.SetUserData(v) }
 
 func (o WlTouch) Release() {
@@ -4868,15 +4871,15 @@ type WlTouchData interface {
 	// assigned a unique ID. Future events from this touch point reference
 	// this ID. The ID ceases to be valid after a touch up event and may be
 	// reused in the future.
-	HandleDown(ctx context.Context, serial uint32, time uint32, surface WlSurface, id int32, x float32, y float32)
+	HandleWlTouchDown(ctx context.Context, serial uint32, time uint32, surface WlSurface, id int32, x float32, y float32)
 
 	// The touch point has disappeared. No further events will be sent for
 	// this touch point and the touch point's ID is released and may be
 	// reused in a future touch down event.
-	HandleUp(ctx context.Context, serial uint32, time uint32, id int32)
+	HandleWlTouchUp(ctx context.Context, serial uint32, time uint32, id int32)
 
 	// A touch point has changed coordinates.
-	HandleMotion(ctx context.Context, time uint32, id int32, x float32, y float32)
+	HandleWlTouchMotion(ctx context.Context, time uint32, id int32, x float32, y float32)
 
 	// Indicates the end of a set of events that logically belong together.
 	// A client is expected to accumulate the data in all events within the
@@ -4886,7 +4889,7 @@ type WlTouchData interface {
 	// guarantee is provided about the set of events within a frame. A client
 	// must assume that any state not updated in a frame is unchanged from the
 	// previously known state.
-	HandleFrame(ctx context.Context)
+	HandleWlTouchFrame(ctx context.Context)
 
 	// Sent if the compositor decides the touch stream is a global
 	// gesture. No further events are sent to the clients from that
@@ -4896,7 +4899,7 @@ type WlTouchData interface {
 	// this surface may reuse the touch point ID.
 	//
 	// No frame event is required after the cancel event.
-	HandleCancel(ctx context.Context)
+	HandleWlTouchCancel(ctx context.Context)
 
 	// Sent when a touchpoint has changed its shape.
 	//
@@ -4923,7 +4926,7 @@ type WlTouchData interface {
 	// This event is only sent by the compositor if the touch device supports
 	// shape reports. The client has to make reasonable assumptions about the
 	// shape if it did not receive this event.
-	HandleShape(ctx context.Context, id int32, major float32, minor float32)
+	HandleWlTouchShape(ctx context.Context, id int32, major float32, minor float32)
 
 	// Sent when a touchpoint has changed its orientation.
 	//
@@ -4948,25 +4951,26 @@ type WlTouchData interface {
 	//
 	// This event is only sent by the compositor if the touch device supports
 	// orientation reports.
-	HandleOrientation(ctx context.Context, id int32, orientation float32)
+	HandleWlTouchOrientation(ctx context.Context, id int32, orientation float32)
 }
 
 type WlTouchStub struct{}
 
-func (WlTouchStub) HandleDown(ctx context.Context, serial uint32, time uint32, surface WlSurface, id int32, x float32, y float32) {
+func (WlTouchStub) HandleWlTouchDown(ctx context.Context, serial uint32, time uint32, surface WlSurface, id int32, x float32, y float32) {
 }
 
-func (WlTouchStub) HandleUp(ctx context.Context, serial uint32, time uint32, id int32) {}
+func (WlTouchStub) HandleWlTouchUp(ctx context.Context, serial uint32, time uint32, id int32) {}
 
-func (WlTouchStub) HandleMotion(ctx context.Context, time uint32, id int32, x float32, y float32) {}
+func (WlTouchStub) HandleWlTouchMotion(ctx context.Context, time uint32, id int32, x float32, y float32) {
+}
 
-func (WlTouchStub) HandleFrame(ctx context.Context) {}
+func (WlTouchStub) HandleWlTouchFrame(ctx context.Context) {}
 
-func (WlTouchStub) HandleCancel(ctx context.Context) {}
+func (WlTouchStub) HandleWlTouchCancel(ctx context.Context) {}
 
-func (WlTouchStub) HandleShape(ctx context.Context, id int32, major float32, minor float32) {}
+func (WlTouchStub) HandleWlTouchShape(ctx context.Context, id int32, major float32, minor float32) {}
 
-func (WlTouchStub) HandleOrientation(ctx context.Context, id int32, orientation float32) {}
+func (WlTouchStub) HandleWlTouchOrientation(ctx context.Context, id int32, orientation float32) {}
 
 func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -5006,7 +5010,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlTouchData).HandleDown(ctx,
+				userData.(WlTouchData).HandleWlTouchDown(ctx,
 					serial, time, As[WlSurface](surface), id, x, y,
 				)
 			}, nil
@@ -5037,7 +5041,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlTouchData).HandleUp(ctx,
+				userData.(WlTouchData).HandleWlTouchUp(ctx,
 					serial, time, id,
 				)
 			}, nil
@@ -5072,7 +5076,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlTouchData).HandleMotion(ctx,
+				userData.(WlTouchData).HandleWlTouchMotion(ctx,
 					time, id, x, y,
 				)
 			}, nil
@@ -5091,7 +5095,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlTouchData).HandleFrame(ctx)
+				userData.(WlTouchData).HandleWlTouchFrame(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -5108,7 +5112,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlTouchData).HandleCancel(ctx)
+				userData.(WlTouchData).HandleWlTouchCancel(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -5137,7 +5141,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlTouchData).HandleShape(ctx,
+				userData.(WlTouchData).HandleWlTouchShape(ctx,
 					id, major, minor,
 				)
 			}, nil
@@ -5164,7 +5168,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlTouchData).HandleOrientation(ctx,
+				userData.(WlTouchData).HandleWlTouchOrientation(ctx,
 					id, orientation,
 				)
 			}, nil
@@ -5200,13 +5204,13 @@ type WlOutput struct {
 // Conn returns the underlying connection.
 func (o WlOutput) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlOutput) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlOutput) UserData() WlOutputData { return o.raw.UserData().(WlOutputData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlOutput) SetUserData(v WlOutputData) { o.raw.SetUserData(v) }
 
 // Using this request a client can tell the server that it is not going to
@@ -5241,7 +5245,7 @@ type WlOutputData interface {
 	// outputs, might fake this information. Instead of using x and y, clients
 	// should use xdg_output.logical_position. Instead of using make and model,
 	// clients should use name and description.
-	HandleGeometry(ctx context.Context, x int32, y int32, physicalWidth int32, physicalHeight int32, subpixel int32, make string, model string, transform int32)
+	HandleWlOutputGeometry(ctx context.Context, x int32, y int32, physicalWidth int32, physicalHeight int32, subpixel int32, make string, model string, transform int32)
 
 	// The mode event describes an available mode for the output.
 	//
@@ -5276,14 +5280,14 @@ type WlOutputData interface {
 	// Note: this information is not always meaningful for all outputs. Some
 	// compositors, such as those exposing virtual outputs, might fake the
 	// refresh rate or the size.
-	HandleMode(ctx context.Context, flags uint32, width int32, height int32, refresh int32)
+	HandleWlOutputMode(ctx context.Context, flags uint32, width int32, height int32, refresh int32)
 
 	// This event is sent after all other properties have been
 	// sent after binding to the output object and after any
 	// other property changes done after that. This allows
 	// changes to the output properties to be seen as
 	// atomic, even if they happen via multiple events.
-	HandleDone(ctx context.Context)
+	HandleWlOutputDone(ctx context.Context)
 
 	// This event contains scaling geometry information
 	// that is not in the geometry event. It may be sent after
@@ -5303,7 +5307,7 @@ type WlOutputData interface {
 	// scale to use for a surface.
 	//
 	// The scale event will be followed by a done event.
-	HandleScale(ctx context.Context, factor int32)
+	HandleWlOutputScale(ctx context.Context, factor int32)
 
 	// Many compositors will assign user-friendly names to their outputs, show
 	// them to the user, allow the user to refer to an output, etc. The client
@@ -5333,7 +5337,7 @@ type WlOutputData interface {
 	// same name if possible.
 	//
 	// The name event will be followed by a done event.
-	HandleName(ctx context.Context, name string)
+	HandleWlOutputName(ctx context.Context, name string)
 
 	// Many compositors can produce human-readable descriptions of their
 	// outputs. The client may wish to know this description as well, e.g. for
@@ -5349,24 +5353,24 @@ type WlOutputData interface {
 	// not be sent at all.
 	//
 	// The description event will be followed by a done event.
-	HandleDescription(ctx context.Context, description string)
+	HandleWlOutputDescription(ctx context.Context, description string)
 }
 
 type WlOutputStub struct{}
 
-func (WlOutputStub) HandleGeometry(ctx context.Context, x int32, y int32, physicalWidth int32, physicalHeight int32, subpixel int32, make string, model string, transform int32) {
+func (WlOutputStub) HandleWlOutputGeometry(ctx context.Context, x int32, y int32, physicalWidth int32, physicalHeight int32, subpixel int32, make string, model string, transform int32) {
 }
 
-func (WlOutputStub) HandleMode(ctx context.Context, flags uint32, width int32, height int32, refresh int32) {
+func (WlOutputStub) HandleWlOutputMode(ctx context.Context, flags uint32, width int32, height int32, refresh int32) {
 }
 
-func (WlOutputStub) HandleDone(ctx context.Context) {}
+func (WlOutputStub) HandleWlOutputDone(ctx context.Context) {}
 
-func (WlOutputStub) HandleScale(ctx context.Context, factor int32) {}
+func (WlOutputStub) HandleWlOutputScale(ctx context.Context, factor int32) {}
 
-func (WlOutputStub) HandleName(ctx context.Context, name string) {}
+func (WlOutputStub) HandleWlOutputName(ctx context.Context, name string) {}
 
-func (WlOutputStub) HandleDescription(ctx context.Context, description string) {}
+func (WlOutputStub) HandleWlOutputDescription(ctx context.Context, description string) {}
 
 func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -5414,7 +5418,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlOutputData).HandleGeometry(ctx,
+				userData.(WlOutputData).HandleWlOutputGeometry(ctx,
 					x, y, physicalWidth, physicalHeight, subpixel, make, model, transform,
 				)
 			}, nil
@@ -5449,7 +5453,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlOutputData).HandleMode(ctx,
+				userData.(WlOutputData).HandleWlOutputMode(ctx,
 					flags, width, height, refresh,
 				)
 			}, nil
@@ -5468,7 +5472,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlOutputData).HandleDone(ctx)
+				userData.(WlOutputData).HandleWlOutputDone(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -5489,7 +5493,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlOutputData).HandleScale(ctx,
+				userData.(WlOutputData).HandleWlOutputScale(ctx,
 					factor,
 				)
 			}, nil
@@ -5512,7 +5516,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlOutputData).HandleName(ctx,
+				userData.(WlOutputData).HandleWlOutputName(ctx,
 					name,
 				)
 			}, nil
@@ -5535,7 +5539,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(WlOutputData).HandleDescription(ctx,
+				userData.(WlOutputData).HandleWlOutputDescription(ctx,
 					description,
 				)
 			}, nil
@@ -5608,13 +5612,13 @@ type WlRegion struct {
 // Conn returns the underlying connection.
 func (o WlRegion) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlRegion) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlRegion) UserData() WlRegionData { return o.raw.UserData().(WlRegionData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlRegion) SetUserData(v WlRegionData) { o.raw.SetUserData(v) }
 
 // Destroy the region.  This will invalidate the object ID.
@@ -5704,15 +5708,15 @@ type WlSubcompositor struct {
 // Conn returns the underlying connection.
 func (o WlSubcompositor) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlSubcompositor) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlSubcompositor) UserData() WlSubcompositorData {
 	return o.raw.UserData().(WlSubcompositorData)
 }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlSubcompositor) SetUserData(v WlSubcompositorData) { o.raw.SetUserData(v) }
 
 // Informs the server that the client will not be using this
@@ -5841,13 +5845,13 @@ type WlSubsurface struct {
 // Conn returns the underlying connection.
 func (o WlSubsurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlSubsurface) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlSubsurface) UserData() WlSubsurfaceData { return o.raw.UserData().(WlSubsurfaceData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlSubsurface) SetUserData(v WlSubsurfaceData) { o.raw.SetUserData(v) }
 
 // The sub-surface interface is removed from the wl_surface object
@@ -5980,13 +5984,13 @@ type WlFixes struct {
 // Conn returns the underlying connection.
 func (o WlFixes) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o WlFixes) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o WlFixes) UserData() WlFixesData { return o.raw.UserData().(WlFixesData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o WlFixes) SetUserData(v WlFixesData) { o.raw.SetUserData(v) }
 
 func (o WlFixes) Destroy() {
@@ -6078,13 +6082,13 @@ type XdgWmBase struct {
 // Conn returns the underlying connection.
 func (o XdgWmBase) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o XdgWmBase) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o XdgWmBase) UserData() XdgWmBaseData { return o.raw.UserData().(XdgWmBaseData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o XdgWmBase) SetUserData(v XdgWmBaseData) { o.raw.SetUserData(v) }
 
 // Destroy this xdg_wm_base object.
@@ -6167,12 +6171,12 @@ type XdgWmBaseData interface {
 	//
 	// A compositor is free to ping in any way it wants, but a client must
 	// always respond to any xdg_wm_base object it created.
-	HandlePing(ctx context.Context, serial uint32)
+	HandleXdgWmBasePing(ctx context.Context, serial uint32)
 }
 
 type XdgWmBaseStub struct{}
 
-func (XdgWmBaseStub) HandlePing(ctx context.Context, serial uint32) {}
+func (XdgWmBaseStub) HandleXdgWmBasePing(ctx context.Context, serial uint32) {}
 
 func processEventXdgWmBase(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -6192,7 +6196,7 @@ func processEventXdgWmBase(o *raw.Object, op uint16, args []byte, fds []int) (ra
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(XdgWmBaseData).HandlePing(ctx,
+				userData.(XdgWmBaseData).HandleXdgWmBasePing(ctx,
 					serial,
 				)
 			}, nil
@@ -6251,13 +6255,13 @@ type XdgPositioner struct {
 // Conn returns the underlying connection.
 func (o XdgPositioner) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o XdgPositioner) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o XdgPositioner) UserData() XdgPositionerData { return o.raw.UserData().(XdgPositionerData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o XdgPositioner) SetUserData(v XdgPositionerData) { o.raw.SetUserData(v) }
 
 // Notify the compositor that the xdg_positioner will no longer be used.
@@ -6605,13 +6609,13 @@ type XdgSurface struct {
 // Conn returns the underlying connection.
 func (o XdgSurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o XdgSurface) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o XdgSurface) UserData() XdgSurfaceData { return o.raw.UserData().(XdgSurfaceData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o XdgSurface) SetUserData(v XdgSurfaceData) { o.raw.SetUserData(v) }
 
 // Destroy the xdg_surface object. An xdg_surface must only be destroyed
@@ -6775,12 +6779,12 @@ type XdgSurfaceData interface {
 	//
 	// If the client receives multiple configure events before it can respond
 	// to one, it is free to discard all but the last event it received.
-	HandleConfigure(ctx context.Context, serial uint32)
+	HandleXdgSurfaceConfigure(ctx context.Context, serial uint32)
 }
 
 type XdgSurfaceStub struct{}
 
-func (XdgSurfaceStub) HandleConfigure(ctx context.Context, serial uint32) {}
+func (XdgSurfaceStub) HandleXdgSurfaceConfigure(ctx context.Context, serial uint32) {}
 
 func processEventXdgSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -6800,7 +6804,7 @@ func processEventXdgSurface(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(XdgSurfaceData).HandleConfigure(ctx,
+				userData.(XdgSurfaceData).HandleXdgSurfaceConfigure(ctx,
 					serial,
 				)
 			}, nil
@@ -6860,13 +6864,13 @@ type XdgToplevel struct {
 // Conn returns the underlying connection.
 func (o XdgToplevel) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o XdgToplevel) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o XdgToplevel) UserData() XdgToplevelData { return o.raw.UserData().(XdgToplevelData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o XdgToplevel) SetUserData(v XdgToplevelData) { o.raw.SetUserData(v) }
 
 // This request destroys the role surface and unmaps the surface;
@@ -7293,7 +7297,7 @@ type XdgToplevelData interface {
 	//
 	// Clients must send an ack_configure in response to this event. See
 	// xdg_surface.configure and xdg_surface.ack_configure for details.
-	HandleConfigure(ctx context.Context, width int32, height int32, states []byte)
+	HandleXdgToplevelConfigure(ctx context.Context, width int32, height int32, states []byte)
 
 	// The close event is sent by the compositor when the user
 	// wants the surface to be closed. This should be equivalent to
@@ -7303,7 +7307,7 @@ type XdgToplevelData interface {
 	// This is only a request that the user intends to close the
 	// window. The client may choose to ignore this request, or show
 	// a dialog to ask the user to save their data, etc.
-	HandleClose(ctx context.Context)
+	HandleXdgToplevelClose(ctx context.Context)
 
 	// The configure_bounds event may be sent prior to a xdg_toplevel.configure
 	// event to communicate the bounds a window geometry size is recommended
@@ -7320,7 +7324,7 @@ type XdgToplevelData interface {
 	// The bounds may change at any point, and in such a case, a new
 	// xdg_toplevel.configure_bounds will be sent, followed by
 	// xdg_toplevel.configure and xdg_surface.configure.
-	HandleConfigureBounds(ctx context.Context, width int32, height int32)
+	HandleXdgToplevelConfigureBounds(ctx context.Context, width int32, height int32)
 
 	// This event advertises the capabilities supported by the compositor. If
 	// a capability isn't supported, clients should hide or disable the UI
@@ -7342,19 +7346,20 @@ type XdgToplevelData interface {
 	//
 	// The capabilities are sent as an array of 32-bit unsigned integers in
 	// native endianness.
-	HandleWmCapabilities(ctx context.Context, capabilities []byte)
+	HandleXdgToplevelWmCapabilities(ctx context.Context, capabilities []byte)
 }
 
 type XdgToplevelStub struct{}
 
-func (XdgToplevelStub) HandleConfigure(ctx context.Context, width int32, height int32, states []byte) {
+func (XdgToplevelStub) HandleXdgToplevelConfigure(ctx context.Context, width int32, height int32, states []byte) {
 }
 
-func (XdgToplevelStub) HandleClose(ctx context.Context) {}
+func (XdgToplevelStub) HandleXdgToplevelClose(ctx context.Context) {}
 
-func (XdgToplevelStub) HandleConfigureBounds(ctx context.Context, width int32, height int32) {}
+func (XdgToplevelStub) HandleXdgToplevelConfigureBounds(ctx context.Context, width int32, height int32) {
+}
 
-func (XdgToplevelStub) HandleWmCapabilities(ctx context.Context, capabilities []byte) {}
+func (XdgToplevelStub) HandleXdgToplevelWmCapabilities(ctx context.Context, capabilities []byte) {}
 
 func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -7382,7 +7387,7 @@ func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(XdgToplevelData).HandleConfigure(ctx,
+				userData.(XdgToplevelData).HandleXdgToplevelConfigure(ctx,
 					width, height, states,
 				)
 			}, nil
@@ -7401,7 +7406,7 @@ func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(XdgToplevelData).HandleClose(ctx)
+				userData.(XdgToplevelData).HandleXdgToplevelClose(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -7426,7 +7431,7 @@ func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(XdgToplevelData).HandleConfigureBounds(ctx,
+				userData.(XdgToplevelData).HandleXdgToplevelConfigureBounds(ctx,
 					width, height,
 				)
 			}, nil
@@ -7449,7 +7454,7 @@ func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(XdgToplevelData).HandleWmCapabilities(ctx,
+				userData.(XdgToplevelData).HandleXdgToplevelWmCapabilities(ctx,
 					capabilities,
 				)
 			}, nil
@@ -7608,13 +7613,13 @@ type XdgPopup struct {
 // Conn returns the underlying connection.
 func (o XdgPopup) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()) }
 
-// IsSet returns true if the object is valid.
+// IsSet returns true if the object is valid (non-zero).
 func (o XdgPopup) IsSet() bool { return o.raw != nil }
 
-// UserData returns the user data.
+// UserData returns the object's user data.
 func (o XdgPopup) UserData() XdgPopupData { return o.raw.UserData().(XdgPopupData) }
 
-// SetUserData sets the user data.
+// SetUserData sets the object's user data.
 func (o XdgPopup) SetUserData(v XdgPopupData) { o.raw.SetUserData(v) }
 
 // This destroys the popup. Explicitly destroying the xdg_popup
@@ -7726,12 +7731,12 @@ type XdgPopupData interface {
 	// ever sent once for the initial configuration. Starting with version 3,
 	// it may be sent again if the popup is setup with an xdg_positioner with
 	// set_reactive requested, or in response to xdg_popup.reposition requests.
-	HandleConfigure(ctx context.Context, x int32, y int32, width int32, height int32)
+	HandleXdgPopupConfigure(ctx context.Context, x int32, y int32, width int32, height int32)
 
 	// The popup_done event is sent out when a popup is dismissed by the
 	// compositor. The client should destroy the xdg_popup object at this
 	// point.
-	HandlePopupDone(ctx context.Context)
+	HandleXdgPopupPopupDone(ctx context.Context)
 
 	// The repositioned event is sent as part of a popup configuration
 	// sequence, together with xdg_popup.configure and lastly
@@ -7748,17 +7753,17 @@ type XdgPopupData interface {
 	// The client should optionally update the content of the popup, but must
 	// acknowledge the new popup configuration for the new position to take
 	// effect. See xdg_surface.ack_configure for details.
-	HandleRepositioned(ctx context.Context, token uint32)
+	HandleXdgPopupRepositioned(ctx context.Context, token uint32)
 }
 
 type XdgPopupStub struct{}
 
-func (XdgPopupStub) HandleConfigure(ctx context.Context, x int32, y int32, width int32, height int32) {
+func (XdgPopupStub) HandleXdgPopupConfigure(ctx context.Context, x int32, y int32, width int32, height int32) {
 }
 
-func (XdgPopupStub) HandlePopupDone(ctx context.Context) {}
+func (XdgPopupStub) HandleXdgPopupPopupDone(ctx context.Context) {}
 
-func (XdgPopupStub) HandleRepositioned(ctx context.Context, token uint32) {}
+func (XdgPopupStub) HandleXdgPopupRepositioned(ctx context.Context, token uint32) {}
 
 func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
 	switch op {
@@ -7790,7 +7795,7 @@ func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(XdgPopupData).HandleConfigure(ctx,
+				userData.(XdgPopupData).HandleXdgPopupConfigure(ctx,
 					x, y, width, height,
 				)
 			}, nil
@@ -7809,7 +7814,7 @@ func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(XdgPopupData).HandlePopupDone(ctx)
+				userData.(XdgPopupData).HandleXdgPopupPopupDone(ctx)
 			}, nil
 		} else {
 			return nil, nil
@@ -7830,7 +7835,7 @@ func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw
 
 		if userData := o.UserData(); userData != nil {
 			return func(ctx context.Context) {
-				userData.(XdgPopupData).HandleRepositioned(ctx,
+				userData.(XdgPopupData).HandleXdgPopupRepositioned(ctx,
 					token,
 				)
 			}, nil

@@ -5,16 +5,17 @@ import (
 	"fmt"
 )
 
-type displayData Connection
+type display struct {
+	conn *Connection
+}
 
-func (d *displayData) HandleError(ctx context.Context, object *Object, code uint32, message string) {
-	c := (*Connection)(d)
-	c.setError(fmt.Errorf("%s", message))
+func (d display) HandleWlDisplayError(ctx context.Context, object *Object, code uint32, message string) {
+	d.conn.setError(fmt.Errorf("%s", message))
 }
 
 //nolint:revive // This is to implement a generated interface
-func (d *displayData) HandleDeleteId(ctx context.Context, id uint32) {
-	c := (*Connection)(d)
+func (d display) HandleWlDisplayDeleteId(ctx context.Context, id uint32) {
+	c := d.conn
 
 	c.mu.Lock()
 	c.deleteObject(id)

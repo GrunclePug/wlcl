@@ -12,6 +12,11 @@ import (
 )
 
 type Client struct {
+	proto.WlRegistryStub
+
+	proto.XdgSurfaceStub
+	proto.XdgToplevelStub
+
 	Registry                 proto.WlRegistry
 	Compositor               proto.WlCompositor
 	XdgWmBase                proto.XdgWmBase
@@ -29,12 +34,7 @@ type Client struct {
 	NextWidth, NextHeight int32
 }
 
-type ClientRegistryData struct {
-	*Client
-	proto.WlRegistryStub
-}
-
-func (c ClientRegistryData) HandleGlobal(ctx context.Context, name uint32, iface string, version uint32) {
+func (c *Client) HandleWlRegistryGlobal(ctx context.Context, name uint32, iface string, version uint32) {
 	switch iface {
 	case proto.WlCompositorName:
 		c.Compositor = proto.As[proto.WlCompositor](c.Registry.Bind(name, iface, 1))
@@ -47,12 +47,7 @@ func (c ClientRegistryData) HandleGlobal(ctx context.Context, name uint32, iface
 	}
 }
 
-type ClientXdgSurfaceData struct {
-	*Client
-	proto.XdgSurfaceStub
-}
-
-func (c ClientXdgSurfaceData) HandleConfigure(ctx context.Context, serial uint32) {
+func (c *Client) HandleXdgSurfaceConfigure(ctx context.Context, serial uint32) {
 	c.XdgSurface.AckConfigure(serial)
 
 	if !c.Configured {
@@ -67,16 +62,11 @@ func (c ClientXdgSurfaceData) HandleConfigure(ctx context.Context, serial uint32
 	c.Surface.Commit()
 }
 
-type ClientXdgToplevelData struct {
-	*Client
-	proto.XdgToplevelStub
-}
-
-func (c ClientXdgToplevelData) HandleClose(ctx context.Context) {
+func (c *Client) HandleXdgToplevelClose(ctx context.Context) {
 	c.Closed = true
 }
 
-func (c ClientXdgToplevelData) HandleConfigure(ctx context.Context, width int32, height int32, states []byte) {
+func (c *Client) HandleXdgToplevelConfigure(ctx context.Context, width int32, height int32, states []byte) {
 	if width != 0 {
 		c.NextWidth = width
 	}
@@ -102,7 +92,7 @@ func run(ctx context.Context) error {
 	display := proto.As[proto.WlDisplay](conn.Init(proto.Interfaces))
 
 	client.Registry = display.GetRegistry()
-	client.Registry.SetUserData(ClientRegistryData{Client: client})
+	client.Registry.SetUserData(client)
 
 	if err := wlcl.Roundtrip(ctx, display); err != nil {
 		return fmt.Errorf("roundtrip: %v", err)
@@ -117,9 +107,10 @@ func run(ctx context.Context) error {
 	client.Viewport = client.Viewporter.GetViewport(client.Surface)
 
 	client.XdgSurface = client.XdgWmBase.GetXdgSurface(client.Surface)
-	client.XdgSurface.SetUserData(ClientXdgSurfaceData{Client: client})
+	client.XdgSurface.SetUserData(client)
+
 	client.XdgToplevel = client.XdgSurface.GetToplevel()
-	client.XdgToplevel.SetUserData(ClientXdgToplevelData{Client: client})
+	client.XdgToplevel.SetUserData(client)
 
 	client.XdgToplevel.SetTitle("Hello, world!")
 	client.Surface.Commit()

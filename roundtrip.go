@@ -6,14 +6,14 @@ import (
 
 type roundtripper bool
 
-func (r *roundtripper) HandleDone(ctx context.Context, callbackData uint32) {
+func (r *roundtripper) HandleWlCallbackDone(ctx context.Context, callbackData uint32) {
 	*r = true
 }
 
 // Roundtrip blocks until all pending requests are processed by the server.
 func Roundtrip[
 	CallbackData interface {
-		HandleDone(ctx context.Context, data uint32)
+		HandleWlCallbackDone(ctx context.Context, data uint32)
 	},
 	Callback interface {
 		SetUserData(v CallbackData)
