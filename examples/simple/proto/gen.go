@@ -153,15 +153,13 @@ func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDisplayData).HandleWlDisplayError(ctx,
 					objectId, code, message,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			id  uint32
@@ -176,15 +174,13 @@ func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDisplayData).HandleWlDisplayDeleteId(ctx,
 					id,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_display: invalid event opcode %d", op)
 	}
@@ -312,15 +308,13 @@ func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (r
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlRegistryData).HandleWlRegistryGlobal(ctx,
 					name, interface_, version,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			name uint32
@@ -335,15 +329,13 @@ func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (r
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlRegistryData).HandleWlRegistryGlobalRemove(ctx,
 					name,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_registry: invalid event opcode %d", op)
 	}
@@ -408,15 +400,13 @@ func processEventWlCallback(o *raw.Object, op uint16, args []byte, fds []int) (r
 
 		o.Destroy()
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlCallbackData).HandleWlCallbackDone(ctx,
 					callbackData,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_callback: invalid event opcode %d", op)
 	}
@@ -690,15 +680,13 @@ func processEventWlShm(o *raw.Object, op uint16, args []byte, fds []int) (raw.Di
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlShmData).HandleWlShmFormat(ctx,
 					format,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_shm: invalid event opcode %d", op)
 	}
@@ -958,13 +946,11 @@ func processEventWlBuffer(o *raw.Object, op uint16, args []byte, fds []int) (raw
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlBufferData).HandleWlBufferRelease(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_buffer: invalid event opcode %d", op)
 	}
@@ -1202,15 +1188,13 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataOfferData).HandleWlDataOfferOffer(ctx,
 					mimeType,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			sourceActions uint32
@@ -1225,15 +1209,13 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataOfferData).HandleWlDataOfferSourceActions(ctx,
 					sourceActions,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 2:
 		var (
 			dndAction uint32
@@ -1248,15 +1230,13 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataOfferData).HandleWlDataOfferAction(ctx,
 					dndAction,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_data_offer: invalid event opcode %d", op)
 	}
@@ -1457,15 +1437,13 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataSourceData).HandleWlDataSourceTarget(ctx,
 					wlcl.NullString(mimeType),
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			mimeType string
@@ -1484,15 +1462,13 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataSourceData).HandleWlDataSourceSend(ctx,
 					mimeType, fd,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 2:
 		var (
 			err error
@@ -1503,13 +1479,11 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataSourceData).HandleWlDataSourceCancelled(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 3:
 		var (
 			err error
@@ -1520,13 +1494,11 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataSourceData).HandleWlDataSourceDndDropPerformed(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 4:
 		var (
 			err error
@@ -1537,13 +1509,11 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataSourceData).HandleWlDataSourceDndFinished(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 5:
 		var (
 			dndAction uint32
@@ -1558,15 +1528,13 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataSourceData).HandleWlDataSourceAction(ctx,
 					dndAction,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_data_source: invalid event opcode %d", op)
 	}
@@ -1769,15 +1737,13 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataDeviceData).HandleWlDataDeviceDataOffer(ctx,
 					As[WlDataOffer](id),
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			serial  uint32
@@ -1808,15 +1774,13 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataDeviceData).HandleWlDataDeviceEnter(ctx,
 					serial, As[WlSurface](surface), x, y, As[WlDataOffer](id),
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 2:
 		var (
 			err error
@@ -1827,13 +1791,11 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataDeviceData).HandleWlDataDeviceLeave(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 3:
 		var (
 			time uint32
@@ -1856,15 +1818,13 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataDeviceData).HandleWlDataDeviceMotion(ctx,
 					time, x, y,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 4:
 		var (
 			err error
@@ -1875,13 +1835,11 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataDeviceData).HandleWlDataDeviceDrop(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 5:
 		var (
 			id  wlcl.Object
@@ -1896,15 +1854,13 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlDataDeviceData).HandleWlDataDeviceSelection(ctx,
 					As[WlDataOffer](id),
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_data_device: invalid event opcode %d", op)
 	}
@@ -2399,15 +2355,13 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlShellSurfaceData).HandleWlShellSurfacePing(ctx,
 					serial,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			edges  uint32
@@ -2430,15 +2384,13 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlShellSurfaceData).HandleWlShellSurfaceConfigure(ctx,
 					edges, width, height,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 2:
 		var (
 			err error
@@ -2449,13 +2401,11 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlShellSurfaceData).HandleWlShellSurfacePopupDone(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_shell_surface: invalid event opcode %d", op)
 	}
@@ -3062,15 +3012,13 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlSurfaceData).HandleWlSurfaceEnter(ctx,
 					As[WlOutput](output),
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			output wlcl.Object
@@ -3085,15 +3033,13 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlSurfaceData).HandleWlSurfaceLeave(ctx,
 					As[WlOutput](output),
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 2:
 		var (
 			factor int32
@@ -3108,15 +3054,13 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlSurfaceData).HandleWlSurfacePreferredBufferScale(ctx,
 					factor,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 3:
 		var (
 			transform uint32
@@ -3131,15 +3075,13 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlSurfaceData).HandleWlSurfacePreferredBufferTransform(ctx,
 					transform,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_surface: invalid event opcode %d", op)
 	}
@@ -3322,15 +3264,13 @@ func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.D
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlSeatData).HandleWlSeatCapabilities(ctx,
 					capabilities,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			name string
@@ -3345,15 +3285,13 @@ func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.D
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlSeatData).HandleWlSeatName(ctx,
 					name,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_seat: invalid event opcode %d", op)
 	}
@@ -3751,15 +3689,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerEnter(ctx,
 					serial, As[WlSurface](surface), surfaceX, surfaceY,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			serial  uint32
@@ -3778,15 +3714,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerLeave(ctx,
 					serial, As[WlSurface](surface),
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 2:
 		var (
 			time     uint32
@@ -3809,15 +3743,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerMotion(ctx,
 					time, surfaceX, surfaceY,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 3:
 		var (
 			serial uint32
@@ -3844,15 +3776,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerButton(ctx,
 					serial, time, button, state,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 4:
 		var (
 			time  uint32
@@ -3875,15 +3805,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerAxis(ctx,
 					time, axis, value,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 5:
 		var (
 			err error
@@ -3894,13 +3822,11 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerFrame(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 6:
 		var (
 			axisSource uint32
@@ -3915,15 +3841,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerAxisSource(ctx,
 					axisSource,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 7:
 		var (
 			time uint32
@@ -3942,15 +3866,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerAxisStop(ctx,
 					time, axis,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 8:
 		var (
 			axis     uint32
@@ -3969,15 +3891,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerAxisDiscrete(ctx,
 					axis, discrete,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 9:
 		var (
 			axis     uint32
@@ -3996,15 +3916,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerAxisValue120(ctx,
 					axis, value120,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 10:
 		var (
 			axis      uint32
@@ -4023,15 +3941,13 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerAxisRelativeDirection(ctx,
 					axis, direction,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_pointer: invalid event opcode %d", op)
 	}
@@ -4265,15 +4181,13 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlKeyboardData).HandleWlKeyboardKeymap(ctx,
 					format, fd, size,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			serial  uint32
@@ -4296,15 +4210,13 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlKeyboardData).HandleWlKeyboardEnter(ctx,
 					serial, As[WlSurface](surface), keys,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 2:
 		var (
 			serial  uint32
@@ -4323,15 +4235,13 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlKeyboardData).HandleWlKeyboardLeave(ctx,
 					serial, As[WlSurface](surface),
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 3:
 		var (
 			serial uint32
@@ -4358,15 +4268,13 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlKeyboardData).HandleWlKeyboardKey(ctx,
 					serial, time, key, state,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 4:
 		var (
 			serial        uint32
@@ -4397,15 +4305,13 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlKeyboardData).HandleWlKeyboardModifiers(ctx,
 					serial, modsDepressed, modsLatched, modsLocked, group,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 5:
 		var (
 			rate  int32
@@ -4424,15 +4330,13 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlKeyboardData).HandleWlKeyboardRepeatInfo(ctx,
 					rate, delay,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_keyboard: invalid event opcode %d", op)
 	}
@@ -4646,15 +4550,13 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlTouchData).HandleWlTouchDown(ctx,
 					serial, time, As[WlSurface](surface), id, x, y,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			serial uint32
@@ -4677,15 +4579,13 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlTouchData).HandleWlTouchUp(ctx,
 					serial, time, id,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 2:
 		var (
 			time uint32
@@ -4712,15 +4612,13 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlTouchData).HandleWlTouchMotion(ctx,
 					time, id, x, y,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 3:
 		var (
 			err error
@@ -4731,13 +4629,11 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlTouchData).HandleWlTouchFrame(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 4:
 		var (
 			err error
@@ -4748,13 +4644,11 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlTouchData).HandleWlTouchCancel(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 5:
 		var (
 			id    int32
@@ -4777,15 +4671,13 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlTouchData).HandleWlTouchShape(ctx,
 					id, major, minor,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 6:
 		var (
 			id          int32
@@ -4804,15 +4696,13 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlTouchData).HandleWlTouchOrientation(ctx,
 					id, orientation,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_touch: invalid event opcode %d", op)
 	}
@@ -5054,15 +4944,13 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlOutputData).HandleWlOutputGeometry(ctx,
 					x, y, physicalWidth, physicalHeight, subpixel, make, model, transform,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 1:
 		var (
 			flags   uint32
@@ -5089,15 +4977,13 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlOutputData).HandleWlOutputMode(ctx,
 					flags, width, height, refresh,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 2:
 		var (
 			err error
@@ -5108,13 +4994,11 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlOutputData).HandleWlOutputDone(ctx)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 3:
 		var (
 			factor int32
@@ -5129,15 +5013,13 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlOutputData).HandleWlOutputScale(ctx,
 					factor,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 4:
 		var (
 			name string
@@ -5152,15 +5034,13 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlOutputData).HandleWlOutputName(ctx,
 					name,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	case 5:
 		var (
 			description string
@@ -5175,15 +5055,13 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 			return nil, err
 		}
 
-		if userData := o.UserData(); userData != nil {
-			return func(ctx context.Context) {
+		return func(ctx context.Context) {
+			if userData := o.UserData(); userData != nil {
 				userData.(WlOutputData).HandleWlOutputDescription(ctx,
 					description,
 				)
-			}, nil
-		} else {
-			return nil, nil
-		}
+			}
+		}, nil
 	default:
 		return nil, fmt.Errorf("wl_output: invalid event opcode %d", op)
 	}

@@ -282,9 +282,9 @@ func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 			writeLnf(w, ``)
 		}
 
-		writeLnf(w, "if userData := o.UserData(); userData != nil {")
-
 		writeLnf(w, `return func(ctx context.Context) {`)
+
+		writeLnf(w, `if userData := o.UserData(); userData != nil {`)
 
 		writeLnf(w, `userData.(%sData).Handle%s%s(ctx, `, iface.ident, iface.ident, event.ident)
 		for _, arg := range event.Args {
@@ -300,11 +300,9 @@ func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 		writeLnf(w, ``)
 		writeLnf(w, `)`)
 
-		writeLnf(w, `}, nil`)
-
-		writeLnf(w, `} else {`)
-		writeLnf(w, `return nil, nil`)
 		writeLnf(w, `}`)
+
+		writeLnf(w, `}, nil`)
 	}
 	writeLnf(w, `default:`)
 	writeLnf(w, `return nil, fmt.Errorf("%s: invalid event opcode %%d", op)`, iface.Name)
