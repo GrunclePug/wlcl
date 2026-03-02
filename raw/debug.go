@@ -28,7 +28,7 @@ func (c *Connection) debugFlush() {
 		return
 	}
 
-	c.logFn(c.debugSb.String())
+	c.debugLoggerFn(c.debugSb.String())
 	c.debugSb.Reset()
 	c.debugCont = false
 }

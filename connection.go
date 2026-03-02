@@ -37,6 +37,10 @@ type Connection raw.Connection
 // expected to pass it to [Connection.Init].
 type Interfaces = raw.Interfaces
 
+// DebugLoggerFunc is a debug Wayland message logging function that is used when
+// the WAYLAND_DEBUG environment variable is set accordingly.
+type DebugLoggerFunc = func(msg string)
+
 // Connect connects to a Wayland compositor by display name. If name is empty,
 // it's picked automatically.
 func Connect(ctx context.Context, name string) (*Connection, error) {
@@ -117,4 +121,10 @@ func (c *Connection) Err() error {
 // Close closes the connection.
 func (c *Connection) Close() error {
 	return (*raw.Connection)(c).Close()
+}
+
+// SetDebugLoggerFunc sets the debug Wayland message logging function. If fn is
+// nil, the default logging function is used instead.
+func (c *Connection) SetDebugLoggerFunc(fn DebugLoggerFunc) {
+	(*raw.Connection)(c).SetDebugLoggerFunc(fn)
 }

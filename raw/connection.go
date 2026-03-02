@@ -18,7 +18,7 @@ const waylandDebugEnv = "WAYLAND_DEBUG"
 
 var ErrClosed = errors.New("connection closed")
 
-type LoggerFunc = func(msg string)
+type DebugLoggerFunc = func(msg string)
 
 type writeBuf struct {
 	nBytes int
@@ -42,14 +42,13 @@ type Connection struct {
 	clientObjects []*Object
 	serverObjects []*Object
 
-	debug     bool
-	debugSb   strings.Builder
-	debugCont bool
+	debugLoggerFn DebugLoggerFunc
+	debug         bool
+	debugSb       strings.Builder
+	debugCont     bool
 
 	err   error
 	errMu sync.RWMutex
-
-	logFn LoggerFunc
 }
 
 func NewConnection(netConn net.Conn) (*Connection, error) {
@@ -71,7 +70,7 @@ func NewConnection(netConn net.Conn) (*Connection, error) {
 		serverObjects:     nil,
 		err:               nil,
 		errMu:             sync.RWMutex{},
-		logFn:             defaultLogFn,
+		debugLoggerFn:     defaultDebugLoggerFn,
 		debug:             debug == "1" || debug == "client",
 		debugSb:           strings.Builder{},
 		debugCont:         false,
@@ -147,6 +146,17 @@ func (c *Connection) Close() error {
 
 	c.err = ErrClosed
 	return nil
+}
+
+func (c *Connection) SetDebugLoggerFunc(fn DebugLoggerFunc) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if fn != nil {
+		c.debugLoggerFn = fn
+	} else {
+		c.debugLoggerFn = defaultDebugLoggerFn
+	}
 }
 
 func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, fds []int)) {
@@ -344,6 +354,6 @@ func (c *Connection) setError(err error) {
 	c.errMu.Unlock()
 }
 
-func defaultLogFn(msg string) {
+func defaultDebugLoggerFn(msg string) {
 	log.Println(msg)
 }
