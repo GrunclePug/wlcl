@@ -163,7 +163,7 @@ func (c *Connection) SetDebugLoggerFunc(fn DebugLoggerFunc) {
 
 func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, fds []int)) {
 	if o.destroyed {
-		panic("wlcl: tried to send a request with a zombie")
+		panic("wlcl: tried to send a request with a destroyed object")
 	}
 
 	iface := o.iface
