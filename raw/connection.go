@@ -20,12 +20,21 @@ var ErrClosed = errors.New("connection closed")
 
 type LoggerFunc = func(msg string)
 
+type writeBuf struct {
+	nBytes int
+	nFDs   int
+	bytes  [4096]byte
+	fds    [28]int
+}
+
 type Connection struct {
 	unix   *net.UnixConn
 	ifaces Interfaces
 
 	dispatchFuncs     chan DispatchFunc
 	dispatchSemaphore chan struct{}
+
+	writeBuf writeBuf
 
 	// Protects objects and debug data
 	mu sync.Mutex
@@ -56,6 +65,7 @@ func NewConnection(netConn net.Conn) (*Connection, error) {
 		ifaces:            nil,
 		dispatchFuncs:     make(chan DispatchFunc),
 		dispatchSemaphore: make(chan struct{}),
+		writeBuf:          writeBuf{},
 		mu:                sync.Mutex{},
 		clientObjects:     nil,
 		serverObjects:     nil,
@@ -92,6 +102,8 @@ func (c *Connection) Init(ifaces Interfaces) *Object {
 func (c *Connection) Dispatch(ctx context.Context) error {
 	if err := c.Err(); err != nil {
 		return err
+	} else if !c.flushWriteBuf() {
+		return c.Err()
 	}
 
 	select {
@@ -167,33 +179,21 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 		fds[i] = duped
 	}
 
-	var header [8]byte
-	binary.NativeEndian.PutUint32(header[0:4], o.id)
-	binary.NativeEndian.PutUint32(header[4:8], uint32((len(args)+8)<<16)|uint32(op))
+	b := &c.writeBuf
 
-	var err error
-
-	_, _, err = c.unix.WriteMsgUnix(header[:], unix.UnixRights(fds...), nil)
-	if err != nil {
-		if !errors.Is(err, unix.EPIPE) {
-			c.setError(fmt.Errorf("net.UnixConn.WriteMsgUnix: %w", err))
+	size := len(args) + 8
+	if size+b.nBytes > len(b.bytes) || len(fds)+b.nFDs > len(b.fds) {
+		if !c.flushWriteBuf() {
+			return
 		}
-
-		for _, fd := range fds {
-			_ = unix.Close(fd)
-		}
-
-		return
 	}
 
-	_, _, err = c.unix.WriteMsgUnix(args, nil, nil)
-	if err != nil {
-		if !errors.Is(err, unix.EPIPE) {
-			c.setError(fmt.Errorf("net.UnixConn.WriteMsgUnix: %w", err))
-		}
+	bufBytes, bufFDs := b.bytes[b.nBytes:], b.fds[b.nFDs:]
 
-		return
-	}
+	binary.NativeEndian.PutUint32(bufBytes[0:4], o.id)
+	binary.NativeEndian.PutUint32(bufBytes[4:8], uint32((len(args)+8)<<16)|uint32(op))
+	b.nBytes += 8 + copy(bufBytes[8:], args)
+	b.nFDs += copy(bufFDs, fds)
 }
 
 func (c *Connection) run() {
@@ -309,6 +309,29 @@ func (c *Connection) run() {
 			return
 		}
 	}
+}
+
+func (c *Connection) flushWriteBuf() bool {
+	b := &c.writeBuf
+	if b.nBytes == 0 {
+		return true
+	}
+
+	if _, _, err := c.unix.WriteMsgUnix(b.bytes[:b.nBytes], unix.UnixRights(b.fds[:b.nFDs]...), nil); err != nil {
+		if !errors.Is(err, unix.EPIPE) {
+			c.setError(fmt.Errorf("net.UnixConn.WriteMsgUnix: %w", err))
+		}
+
+		for _, fd := range b.fds[:b.nFDs] {
+			_ = unix.Close(fd)
+		}
+
+		return false
+	}
+
+	b.nBytes = 0
+	b.nFDs = 0
+	return true
 }
 
 func (c *Connection) setError(err error) {
