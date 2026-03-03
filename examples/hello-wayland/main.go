@@ -16,6 +16,7 @@ import (
 
 type Client struct {
 	proto.WlRegistryStub
+	proto.XdgWmBaseStub
 
 	proto.XdgSurfaceStub
 	proto.XdgToplevelStub
@@ -42,6 +43,10 @@ func (c *Client) HandleWlRegistryGlobal(ctx context.Context, name uint32, iface 
 	case proto.WlShmName:
 		c.WlShm = proto.As[proto.WlShm](c.Registry.Bind(name, iface, 1))
 	}
+}
+
+func (c *Client) HandleXdgWmBasePing(ctx context.Context, serial uint32) {
+	c.XdgWmBase.Pong(serial)
 }
 
 func (c *Client) HandleXdgSurfaceConfigure(ctx context.Context, serial uint32) {
@@ -115,6 +120,8 @@ func run(ctx context.Context) error {
 	if !client.Compositor.IsSet() || !client.XdgWmBase.IsSet() || !client.WlShm.IsSet() {
 		return errors.New("no required globals")
 	}
+
+	client.XdgWmBase.SetUserData(client)
 
 	client.Surface = client.Compositor.CreateSurface()
 
