@@ -1,3 +1,4 @@
+// Program simple is a Wayland client that prints all globals.
 package main
 
 import (

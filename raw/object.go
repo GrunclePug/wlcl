@@ -7,6 +7,7 @@ import (
 
 const serverIDStart = 0xff000000
 
+// Object is a Wayland object.
 type Object struct {
 	conn      *Connection
 	id        uint32
@@ -17,34 +18,41 @@ type Object struct {
 	destroyed bool
 }
 
+// Conn returns the underlying [Connection].
 func (o *Object) Conn() *Connection {
 	return o.conn
 }
 
+// ID returns the object's ID.
 func (o *Object) ID() uint32 {
 	return o.id
 }
 
+// Interface returns the object's [Interface].
 func (o *Object) Interface() *Interface {
 	return o.iface
 }
 
+// Version returns the object's version.
 func (o *Object) Version() uint32 {
 	return o.version
 }
 
+// UserData returns the object's user data.
 func (o *Object) UserData() any {
 	o.userMu.RLock()
 	defer o.userMu.RUnlock()
 	return o.user
 }
 
+// SetUserData sets the object's user data.
 func (o *Object) SetUserData(v any) {
 	o.userMu.Lock()
 	defer o.userMu.Unlock()
 	o.user = v
 }
 
+// Destroy marks the object as destroyed.
 func (o *Object) Destroy() {
 	o.destroyed = true
 }

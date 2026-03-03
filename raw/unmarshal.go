@@ -14,6 +14,7 @@ var (
 	errUnexpectedNull = errors.New("unexpected null")
 )
 
+// UnmarshalInt unmarshals an int32 argument.
 func (c *Connection) UnmarshalInt(args []byte) (int32, []byte, error) {
 	if len(args) < 4 {
 		return 0, nil, errTooShort
@@ -25,6 +26,7 @@ func (c *Connection) UnmarshalInt(args []byte) (int32, []byte, error) {
 	return v, args[4:], nil
 }
 
+// UnmarshalUint unmarshals a uint32 argument.
 func (c *Connection) UnmarshalUint(args []byte) (uint32, []byte, error) {
 	v, args, err := c.unmarshalUint(args)
 	if err != nil {
@@ -35,6 +37,7 @@ func (c *Connection) UnmarshalUint(args []byte) (uint32, []byte, error) {
 	return v, args, nil
 }
 
+// UnmarshalFixed unmarshals a fixed argument.
 func (c *Connection) UnmarshalFixed(args []byte) (float32, []byte, error) {
 	if len(args) < 4 {
 		return 0, nil, errTooShort
@@ -46,6 +49,7 @@ func (c *Connection) UnmarshalFixed(args []byte) (float32, []byte, error) {
 	return v, args[4:], nil
 }
 
+// UnmarshalArray unmarshals an array argument.
 func (c *Connection) UnmarshalArray(args []byte) ([]byte, []byte, error) {
 	if len(args) < 4 {
 		return nil, nil, errTooShort
@@ -64,6 +68,7 @@ func (c *Connection) UnmarshalArray(args []byte) ([]byte, []byte, error) {
 	return v, args[aligned:], nil
 }
 
+// UnmarshalString unmarshals a string argument.
 func (c *Connection) UnmarshalString(args []byte) (string, []byte, error) {
 	v, args, err := c.unmarshalNullString(args)
 	if err != nil {
@@ -76,6 +81,7 @@ func (c *Connection) UnmarshalString(args []byte) (string, []byte, error) {
 	return v.String, args, nil
 }
 
+// UnmarshalNullString unmarshals a nullable (allow-null="true") string argument.
 func (c *Connection) UnmarshalNullString(args []byte) (NullString, []byte, error) {
 	v, args, err := c.unmarshalNullString(args)
 	if err != nil {
@@ -90,6 +96,7 @@ func (c *Connection) UnmarshalNullString(args []byte) (NullString, []byte, error
 	return v, args, nil
 }
 
+// UnmarshalObject unmarshals an object argument.
 func (c *Connection) UnmarshalObject(args []byte) (*Object, []byte, error) {
 	o, args, err := c.unmarshalObject(args)
 	if err != nil {
@@ -102,6 +109,7 @@ func (c *Connection) UnmarshalObject(args []byte) (*Object, []byte, error) {
 	return o, args, nil
 }
 
+// UnmarshalNullObject unmarshals a nullable (allow-null="true") object argument.
 func (c *Connection) UnmarshalNullObject(args []byte) (*Object, []byte, error) {
 	o, args, err := c.unmarshalObject(args)
 	if err != nil {
@@ -115,6 +123,8 @@ func (c *Connection) UnmarshalNullObject(args []byte) (*Object, []byte, error) {
 	return o, args, nil
 }
 
+// UnmarshalNewID unmarshals a new_id argument. iface can be nil, in which case
+// version is ignored and the relevant information is read from args.
 func (c *Connection) UnmarshalNewID(iface *Interface, version uint32, args []byte) (*Object, []byte, error) {
 	if len(args) < 4 {
 		return nil, nil, errTooShort
@@ -150,6 +160,7 @@ func (c *Connection) UnmarshalNewID(iface *Interface, version uint32, args []byt
 	return o, args, nil
 }
 
+// UnmarshalFD unmarshals a fd argument.
 func (c *Connection) UnmarshalFD(fds []int) (int, []int, error) {
 	if len(fds) < 1 {
 		return 0, nil, errNotEnoughFDs
@@ -161,6 +172,7 @@ func (c *Connection) UnmarshalFD(fds []int) (int, []int, error) {
 	return fds[0], fds[1:], nil
 }
 
+// UnmarshalEnd ensures there is no extra data left.
 func (c *Connection) UnmarshalEnd(args []byte) error {
 	if len(args) > 0 {
 		return errTooLong

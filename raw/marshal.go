@@ -8,21 +8,25 @@ import (
 
 var padding [4]byte
 
+// MarshalInt marshals an int32 argument.
 func (c *Connection) MarshalInt(args []byte, v int32) []byte {
 	c.debugLogArgf("%d", v)
 	return binary.NativeEndian.AppendUint32(args, uint32(v))
 }
 
+// MarshalUint marshals a uint32 argument.
 func (c *Connection) MarshalUint(args []byte, v uint32) []byte {
 	c.debugLogArgf("%d", v)
 	return binary.NativeEndian.AppendUint32(args, v)
 }
 
+// MarshalFixed marshals a fixed argument.
 func (c *Connection) MarshalFixed(args []byte, v float32) []byte {
 	c.debugLogArgf("%f", v)
 	return binary.NativeEndian.AppendUint32(args, math.Float32bits(v))
 }
 
+// MarshalArray marshals an array argument.
 func (c *Connection) MarshalArray(args []byte, v []byte) []byte {
 	c.debugLogArgf("array%v", v)
 
@@ -32,11 +36,13 @@ func (c *Connection) MarshalArray(args []byte, v []byte) []byte {
 	return args
 }
 
+// MarshalString marshals a string argument.
 func (c *Connection) MarshalString(args []byte, v string) []byte {
 	c.debugLogArgf("%q", v)
 	return c.marshalString(args, v)
 }
 
+// MarshalNullString marshals a nullable (allow-null="true") string argument.
 func (c *Connection) MarshalNullString(args []byte, v NullString) []byte {
 	if !v.Valid {
 		c.debugLogArgf("nil")
@@ -46,6 +52,7 @@ func (c *Connection) MarshalNullString(args []byte, v NullString) []byte {
 	return c.MarshalString(args, v.String)
 }
 
+// MarshalObject marshals an object argument.
 func (c *Connection) MarshalObject(args []byte, o *Object) []byte {
 	if o == nil {
 		panic("wlcl: tried to send a request with an unexpected null object")
@@ -57,6 +64,7 @@ func (c *Connection) MarshalObject(args []byte, o *Object) []byte {
 	return binary.NativeEndian.AppendUint32(args, o.id)
 }
 
+// MarshalNullObject marshals a nullable (allow-null="true") object argument.
 func (c *Connection) MarshalNullObject(args []byte, o *Object) []byte {
 	if o == nil {
 		c.debugLogArgf("nil")
@@ -69,12 +77,14 @@ func (c *Connection) MarshalNullObject(args []byte, o *Object) []byte {
 	return binary.NativeEndian.AppendUint32(args, o.id)
 }
 
+// MarshalNewID marshals a new_id argument.
 func (c *Connection) MarshalNewID(args []byte, iface *Interface, version uint32) (*Object, []byte) {
 	o := c.createObject(iface, version)
 	c.debugLogArgf("new id %s#%d", o.iface.Name, o.id)
 	return o, binary.NativeEndian.AppendUint32(args, o.id)
 }
 
+// MarshalNewIDUnknown marshals a new_id argument with an unspecified type.
 func (c *Connection) MarshalNewIDUnknown(args []byte, ifaceName string, version uint32) (*Object, []byte) {
 	iface := c.ifaces(ifaceName)
 	if iface == nil {
@@ -90,6 +100,7 @@ func (c *Connection) MarshalNewIDUnknown(args []byte, ifaceName string, version 
 	return o, args
 }
 
+// MarshalFD marshals a fd argument.
 func (c *Connection) MarshalFD(fds []int, fd int) []int {
 	c.debugLogArgf("fd %d", fd)
 

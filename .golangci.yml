@@ -128,10 +128,3 @@ linters:
     wrapcheck:
       ignore-package-globs:
         - hazelnut.eclair.cafe/wlcl/raw
-
-  exclusions:
-    rules:
-      - linters:
-        - revive
-        text: "^exported:|^package-comments:"
-        path: "examples/.*|raw/.*"

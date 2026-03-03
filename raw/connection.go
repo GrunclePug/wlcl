@@ -21,10 +21,13 @@ const (
 
 const waylandDebugEnv = "WAYLAND_DEBUG"
 
+//nolint:revive // Documented in wlcl
 var ErrClosed = errors.New("connection closed")
 
+//nolint:revive // Documented in wlcl
 type DebugLoggerFunc = func(msg string)
 
+//nolint:revive // Documented in wlcl
 type Connection struct {
 	unix   *net.UnixConn
 	ifaces Interfaces
@@ -51,6 +54,7 @@ type Connection struct {
 	errMu sync.RWMutex
 }
 
+// NewConnection creates a new Wayland connection.
 func NewConnection(netConn net.Conn) (*Connection, error) {
 	unix, ok := netConn.(*net.UnixConn)
 	if !ok {
@@ -82,6 +86,7 @@ func NewConnection(netConn net.Conn) (*Connection, error) {
 	return c, nil
 }
 
+//nolint:revive // Documented in wlcl
 func (c *Connection) Init(ifaces Interfaces) *Object {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -104,6 +109,7 @@ func (c *Connection) Init(ifaces Interfaces) *Object {
 	return dpy
 }
 
+//nolint:revive // Documented in wlcl
 func (c *Connection) Dispatch(ctx context.Context) error {
 	if err := c.Flush(); err != nil {
 		return nil
@@ -124,6 +130,7 @@ func (c *Connection) Dispatch(ctx context.Context) error {
 	}
 }
 
+//nolint:revive // Documented in wlcl
 func (c *Connection) Flush() error {
 	if err := c.Err(); err != nil {
 		return err
@@ -134,6 +141,7 @@ func (c *Connection) Flush() error {
 	return nil
 }
 
+//nolint:revive // Documented in wlcl
 func (c *Connection) Err() error {
 	c.errMu.RLock()
 	defer c.errMu.RUnlock()
@@ -141,10 +149,12 @@ func (c *Connection) Err() error {
 	return c.err
 }
 
+//nolint:revive // Documented in wlcl
 func (c *Connection) Close() error {
 	return c.setError(ErrClosed)
 }
 
+//nolint:revive // Documented in wlcl
 func (c *Connection) SetDebugLoggerFunc(fn DebugLoggerFunc) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -156,6 +166,7 @@ func (c *Connection) SetDebugLoggerFunc(fn DebugLoggerFunc) {
 	}
 }
 
+//nolint:revive // Documented in wlcl
 func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, fds []int)) {
 	if o.destroyed {
 		panic("wlcl: tried to send a request with a destroyed object")
