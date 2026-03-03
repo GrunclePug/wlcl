@@ -395,6 +395,7 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 				writeLnf(w, `%s%s%s = %s`, iface.ident, enum.ident, entry.ident, entry.Value)
 			}
 			writeLnf(w, `)`)
+			writeLnf(w, ``)
 		}
 	}
 }

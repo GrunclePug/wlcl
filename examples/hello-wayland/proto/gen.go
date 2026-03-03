@@ -6422,6 +6422,7 @@ var interfaceXdgPositioner = raw.Interface{
 const (
 	XdgPositionerErrorInvalidInput = 0
 )
+
 const (
 	XdgPositionerAnchorNone        = 0
 	XdgPositionerAnchorTop         = 1
@@ -6433,6 +6434,7 @@ const (
 	XdgPositionerAnchorTopRight    = 7
 	XdgPositionerAnchorBottomRight = 8
 )
+
 const (
 	XdgPositionerGravityNone        = 0
 	XdgPositionerGravityTop         = 1
@@ -7530,6 +7532,7 @@ const (
 	// window.
 	XdgToplevelStateConstrainedBottom = 13
 )
+
 const (
 	XdgToplevelWmCapabilitiesWindowMenu = 1
 	XdgToplevelWmCapabilitiesMaximize   = 2
