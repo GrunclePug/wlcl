@@ -5,15 +5,19 @@ import "golang.org/x/sys/unix"
 type writeBuf struct {
 	nBytes int
 	nFDs   int
-	bytes  [4096]byte
-	fds    [28]int
+	bytes  [nMaxBytes]byte
+	fds    [nMaxFDs]int
 }
 
 func (b *writeBuf) clear() {
-	for _, fd := range b.fds[:b.nFDs] {
-		_ = unix.Close(fd)
-	}
+	closeFDs(b.fds[:b.nFDs])
 
 	b.nBytes = 0
 	b.nFDs = 0
+}
+
+func closeFDs(fds []int) {
+	for _, fd := range fds {
+		_ = unix.Close(fd)
+	}
 }

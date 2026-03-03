@@ -134,7 +134,7 @@ func (WlDisplayStub) HandleWlDisplayError(ctx context.Context, objectId wlcl.Obj
 
 func (WlDisplayStub) HandleWlDisplayDeleteId(ctx context.Context, id uint32) {}
 
-func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -163,6 +163,7 @@ func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlDisplayData).HandleWlDisplayError(ctx,
 					objectId, code, message,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -184,6 +185,7 @@ func processEventWlDisplay(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlDisplayData).HandleWlDisplayDeleteId(ctx,
 					id,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -198,7 +200,7 @@ var interfaceWlDisplay = raw.Interface{
 	Requests:       []string{"sync", "get_registry"},
 	Events:         []string{"error", "delete_id"},
 	EventsFDs:      []int{0, 0},
-	ProcessEventFn: processEventWlDisplay,
+	UnmarshalEvent: unmarshalEventWlDisplay,
 }
 
 // These errors are global and can be emitted in response to any
@@ -292,7 +294,7 @@ func (WlRegistryStub) HandleWlRegistryGlobal(ctx context.Context, name uint32, i
 
 func (WlRegistryStub) HandleWlRegistryGlobalRemove(ctx context.Context, name uint32) {}
 
-func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -321,6 +323,7 @@ func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(WlRegistryData).HandleWlRegistryGlobal(ctx,
 					name, interface_, version,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -342,6 +345,7 @@ func processEventWlRegistry(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(WlRegistryData).HandleWlRegistryGlobalRemove(ctx,
 					name,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -356,7 +360,7 @@ var interfaceWlRegistry = raw.Interface{
 	Requests:       []string{"bind"},
 	Events:         []string{"global", "global_remove"},
 	EventsFDs:      []int{0, 0},
-	ProcessEventFn: processEventWlRegistry,
+	UnmarshalEvent: unmarshalEventWlRegistry,
 }
 
 // Clients can handle the 'done' event to get notified when
@@ -393,7 +397,7 @@ type WlCallbackStub struct{}
 
 func (WlCallbackStub) HandleWlCallbackDone(ctx context.Context, callbackData uint32) {}
 
-func processEventWlCallback(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlCallback(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -416,6 +420,7 @@ func processEventWlCallback(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(WlCallbackData).HandleWlCallbackDone(ctx,
 					callbackData,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -430,7 +435,7 @@ var interfaceWlCallback = raw.Interface{
 	Requests:       []string{},
 	Events:         []string{"done"},
 	EventsFDs:      []int{0},
-	ProcessEventFn: processEventWlCallback,
+	UnmarshalEvent: unmarshalEventWlCallback,
 }
 
 // A compositor.  This object is a singleton global.  The
@@ -485,7 +490,7 @@ type WlCompositorData interface {
 
 type WlCompositorStub struct{}
 
-func processEventWlCompositor(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlCompositor(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	default:
 		return nil, fmt.Errorf("wl_compositor: invalid event opcode %d", op)
@@ -499,7 +504,7 @@ var interfaceWlCompositor = raw.Interface{
 	Requests:       []string{"create_surface", "create_region"},
 	Events:         []string{},
 	EventsFDs:      []int{},
-	ProcessEventFn: processEventWlCompositor,
+	UnmarshalEvent: unmarshalEventWlCompositor,
 }
 
 // The wl_shm_pool object encapsulates a piece of memory shared
@@ -595,7 +600,7 @@ type WlShmPoolData interface {
 
 type WlShmPoolStub struct{}
 
-func processEventWlShmPool(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlShmPool(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	default:
 		return nil, fmt.Errorf("wl_shm_pool: invalid event opcode %d", op)
@@ -609,7 +614,7 @@ var interfaceWlShmPool = raw.Interface{
 	Requests:       []string{"create_buffer", "destroy", "resize"},
 	Events:         []string{},
 	EventsFDs:      []int{},
-	ProcessEventFn: processEventWlShmPool,
+	UnmarshalEvent: unmarshalEventWlShmPool,
 }
 
 // A singleton global object that provides support for shared
@@ -684,7 +689,7 @@ type WlShmStub struct{}
 
 func (WlShmStub) HandleWlShmFormat(ctx context.Context, format uint32) {}
 
-func processEventWlShm(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlShm(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -705,6 +710,7 @@ func processEventWlShm(o *raw.Object, op uint16, args []byte, fds []int) (raw.Di
 				userData.(WlShmData).HandleWlShmFormat(ctx,
 					format,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -719,7 +725,7 @@ var interfaceWlShm = raw.Interface{
 	Requests:       []string{"create_pool", "release"},
 	Events:         []string{"format"},
 	EventsFDs:      []int{0},
-	ProcessEventFn: processEventWlShm,
+	UnmarshalEvent: unmarshalEventWlShm,
 }
 
 // These errors can be emitted in response to wl_shm requests.
@@ -957,7 +963,7 @@ type WlBufferStub struct{}
 
 func (WlBufferStub) HandleWlBufferRelease(ctx context.Context) {}
 
-func processEventWlBuffer(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlBuffer(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -972,6 +978,7 @@ func processEventWlBuffer(o *raw.Object, op uint16, args []byte, fds []int) (raw
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlBufferData).HandleWlBufferRelease(ctx)
+			} else {
 			}
 		}, nil
 	default:
@@ -986,7 +993,7 @@ var interfaceWlBuffer = raw.Interface{
 	Requests:       []string{"destroy"},
 	Events:         []string{"release"},
 	EventsFDs:      []int{0},
-	ProcessEventFn: processEventWlBuffer,
+	UnmarshalEvent: unmarshalEventWlBuffer,
 }
 
 // A wl_data_offer represents a piece of data offered for transfer
@@ -1198,7 +1205,7 @@ func (WlDataOfferStub) HandleWlDataOfferSourceActions(ctx context.Context, sourc
 
 func (WlDataOfferStub) HandleWlDataOfferAction(ctx context.Context, dndAction uint32) {}
 
-func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -1219,6 +1226,7 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 				userData.(WlDataOfferData).HandleWlDataOfferOffer(ctx,
 					mimeType,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -1240,6 +1248,7 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 				userData.(WlDataOfferData).HandleWlDataOfferSourceActions(ctx,
 					sourceActions,
 				)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -1261,6 +1270,7 @@ func processEventWlDataOffer(o *raw.Object, op uint16, args []byte, fds []int) (
 				userData.(WlDataOfferData).HandleWlDataOfferAction(ctx,
 					dndAction,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -1275,7 +1285,7 @@ var interfaceWlDataOffer = raw.Interface{
 	Requests:       []string{"accept", "receive", "destroy", "finish", "set_actions"},
 	Events:         []string{"offer", "source_actions", "action"},
 	EventsFDs:      []int{0, 0, 0},
-	ProcessEventFn: processEventWlDataOffer,
+	UnmarshalEvent: unmarshalEventWlDataOffer,
 }
 
 const (
@@ -1450,7 +1460,7 @@ func (WlDataSourceStub) HandleWlDataSourceDndFinished(ctx context.Context) {}
 
 func (WlDataSourceStub) HandleWlDataSourceAction(ctx context.Context, dndAction uint32) {}
 
-func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -1471,6 +1481,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 				userData.(WlDataSourceData).HandleWlDataSourceTarget(ctx,
 					wlcl.NullString(mimeType),
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -1496,6 +1507,8 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 				userData.(WlDataSourceData).HandleWlDataSourceSend(ctx,
 					mimeType, fd,
 				)
+			} else {
+				raw.CloseFD(fd)
 			}
 		}, nil
 	case 2:
@@ -1511,6 +1524,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlDataSourceData).HandleWlDataSourceCancelled(ctx)
+			} else {
 			}
 		}, nil
 	case 3:
@@ -1526,6 +1540,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlDataSourceData).HandleWlDataSourceDndDropPerformed(ctx)
+			} else {
 			}
 		}, nil
 	case 4:
@@ -1541,6 +1556,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlDataSourceData).HandleWlDataSourceDndFinished(ctx)
+			} else {
 			}
 		}, nil
 	case 5:
@@ -1562,6 +1578,7 @@ func processEventWlDataSource(o *raw.Object, op uint16, args []byte, fds []int) 
 				userData.(WlDataSourceData).HandleWlDataSourceAction(ctx,
 					dndAction,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -1576,7 +1593,7 @@ var interfaceWlDataSource = raw.Interface{
 	Requests:       []string{"offer", "destroy", "set_actions"},
 	Events:         []string{"target", "send", "cancelled", "dnd_drop_performed", "dnd_finished", "action"},
 	EventsFDs:      []int{0, 1, 0, 0, 0, 0},
-	ProcessEventFn: processEventWlDataSource,
+	UnmarshalEvent: unmarshalEventWlDataSource,
 }
 
 const (
@@ -1753,7 +1770,7 @@ func (WlDataDeviceStub) HandleWlDataDeviceDrop(ctx context.Context) {}
 
 func (WlDataDeviceStub) HandleWlDataDeviceSelection(ctx context.Context, id WlDataOffer) {}
 
-func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -1774,6 +1791,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 				userData.(WlDataDeviceData).HandleWlDataDeviceDataOffer(ctx,
 					As[WlDataOffer](id),
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -1811,6 +1829,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 				userData.(WlDataDeviceData).HandleWlDataDeviceEnter(ctx,
 					serial, As[WlSurface](surface), x, y, As[WlDataOffer](id),
 				)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -1826,6 +1845,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlDataDeviceData).HandleWlDataDeviceLeave(ctx)
+			} else {
 			}
 		}, nil
 	case 3:
@@ -1855,6 +1875,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 				userData.(WlDataDeviceData).HandleWlDataDeviceMotion(ctx,
 					time, x, y,
 				)
+			} else {
 			}
 		}, nil
 	case 4:
@@ -1870,6 +1891,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlDataDeviceData).HandleWlDataDeviceDrop(ctx)
+			} else {
 			}
 		}, nil
 	case 5:
@@ -1891,6 +1913,7 @@ func processEventWlDataDevice(o *raw.Object, op uint16, args []byte, fds []int) 
 				userData.(WlDataDeviceData).HandleWlDataDeviceSelection(ctx,
 					As[WlDataOffer](id),
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -1905,7 +1928,7 @@ var interfaceWlDataDevice = raw.Interface{
 	Requests:       []string{"start_drag", "set_selection", "release"},
 	Events:         []string{"data_offer", "enter", "leave", "motion", "drop", "selection"},
 	EventsFDs:      []int{0, 0, 0, 0, 0, 0},
-	ProcessEventFn: processEventWlDataDevice,
+	UnmarshalEvent: unmarshalEventWlDataDevice,
 }
 
 const (
@@ -1975,7 +1998,7 @@ type WlDataDeviceManagerData interface {
 
 type WlDataDeviceManagerStub struct{}
 
-func processEventWlDataDeviceManager(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlDataDeviceManager(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	default:
 		return nil, fmt.Errorf("wl_data_device_manager: invalid event opcode %d", op)
@@ -1989,7 +2012,7 @@ var interfaceWlDataDeviceManager = raw.Interface{
 	Requests:       []string{"create_data_source", "get_data_device"},
 	Events:         []string{},
 	EventsFDs:      []int{},
-	ProcessEventFn: processEventWlDataDeviceManager,
+	UnmarshalEvent: unmarshalEventWlDataDeviceManager,
 }
 
 // This is a bitmask of the available/preferred actions in a
@@ -2073,7 +2096,7 @@ type WlShellData interface {
 
 type WlShellStub struct{}
 
-func processEventWlShell(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlShell(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	default:
 		return nil, fmt.Errorf("wl_shell: invalid event opcode %d", op)
@@ -2087,7 +2110,7 @@ var interfaceWlShell = raw.Interface{
 	Requests:       []string{"get_shell_surface"},
 	Events:         []string{},
 	EventsFDs:      []int{},
-	ProcessEventFn: processEventWlShell,
+	UnmarshalEvent: unmarshalEventWlShell,
 }
 
 const (
@@ -2380,7 +2403,7 @@ func (WlShellSurfaceStub) HandleWlShellSurfaceConfigure(ctx context.Context, edg
 
 func (WlShellSurfaceStub) HandleWlShellSurfacePopupDone(ctx context.Context) {}
 
-func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -2401,6 +2424,7 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 				userData.(WlShellSurfaceData).HandleWlShellSurfacePing(ctx,
 					serial,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -2430,6 +2454,7 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 				userData.(WlShellSurfaceData).HandleWlShellSurfaceConfigure(ctx,
 					edges, width, height,
 				)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -2445,6 +2470,7 @@ func processEventWlShellSurface(o *raw.Object, op uint16, args []byte, fds []int
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlShellSurfaceData).HandleWlShellSurfacePopupDone(ctx)
+			} else {
 			}
 		}, nil
 	default:
@@ -2459,7 +2485,7 @@ var interfaceWlShellSurface = raw.Interface{
 	Requests:       []string{"pong", "move", "resize", "set_toplevel", "set_transient", "set_fullscreen", "set_popup", "set_maximized", "set_title", "set_class"},
 	Events:         []string{"ping", "configure", "popup_done"},
 	EventsFDs:      []int{0, 0, 0},
-	ProcessEventFn: processEventWlShellSurface,
+	UnmarshalEvent: unmarshalEventWlShellSurface,
 }
 
 // These values are used to indicate which edge of a surface
@@ -3040,7 +3066,7 @@ func (WlSurfaceStub) HandleWlSurfacePreferredBufferScale(ctx context.Context, fa
 
 func (WlSurfaceStub) HandleWlSurfacePreferredBufferTransform(ctx context.Context, transform uint32) {}
 
-func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -3061,6 +3087,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlSurfaceData).HandleWlSurfaceEnter(ctx,
 					As[WlOutput](output),
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -3082,6 +3109,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlSurfaceData).HandleWlSurfaceLeave(ctx,
 					As[WlOutput](output),
 				)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -3103,6 +3131,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlSurfaceData).HandleWlSurfacePreferredBufferScale(ctx,
 					factor,
 				)
+			} else {
 			}
 		}, nil
 	case 3:
@@ -3124,6 +3153,7 @@ func processEventWlSurface(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlSurfaceData).HandleWlSurfacePreferredBufferTransform(ctx,
 					transform,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -3138,7 +3168,7 @@ var interfaceWlSurface = raw.Interface{
 	Requests:       []string{"destroy", "attach", "damage", "frame", "set_opaque_region", "set_input_region", "commit", "set_buffer_transform", "set_buffer_scale", "damage_buffer", "offset"},
 	Events:         []string{"enter", "leave", "preferred_buffer_scale", "preferred_buffer_transform"},
 	EventsFDs:      []int{0, 0, 0, 0},
-	ProcessEventFn: processEventWlSurface,
+	UnmarshalEvent: unmarshalEventWlSurface,
 }
 
 // These errors can be emitted in response to wl_surface requests.
@@ -3295,7 +3325,7 @@ func (WlSeatStub) HandleWlSeatCapabilities(ctx context.Context, capabilities uin
 
 func (WlSeatStub) HandleWlSeatName(ctx context.Context, name string) {}
 
-func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -3316,6 +3346,7 @@ func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.D
 				userData.(WlSeatData).HandleWlSeatCapabilities(ctx,
 					capabilities,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -3337,6 +3368,7 @@ func processEventWlSeat(o *raw.Object, op uint16, args []byte, fds []int) (raw.D
 				userData.(WlSeatData).HandleWlSeatName(ctx,
 					name,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -3351,7 +3383,7 @@ var interfaceWlSeat = raw.Interface{
 	Requests:       []string{"get_pointer", "get_keyboard", "get_touch", "release"},
 	Events:         []string{"capabilities", "name"},
 	EventsFDs:      []int{0, 0},
-	ProcessEventFn: processEventWlSeat,
+	UnmarshalEvent: unmarshalEventWlSeat,
 }
 
 // This is a bitmask of capabilities this seat has; if a member is
@@ -3711,7 +3743,7 @@ func (WlPointerStub) HandleWlPointerAxisValue120(ctx context.Context, axis uint3
 func (WlPointerStub) HandleWlPointerAxisRelativeDirection(ctx context.Context, axis uint32, direction uint32) {
 }
 
-func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -3744,6 +3776,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerEnter(ctx,
 					serial, As[WlSurface](surface), surfaceX, surfaceY,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -3769,6 +3802,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerLeave(ctx,
 					serial, As[WlSurface](surface),
 				)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -3798,6 +3832,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerMotion(ctx,
 					time, surfaceX, surfaceY,
 				)
+			} else {
 			}
 		}, nil
 	case 3:
@@ -3831,6 +3866,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerButton(ctx,
 					serial, time, button, state,
 				)
+			} else {
 			}
 		}, nil
 	case 4:
@@ -3860,6 +3896,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerAxis(ctx,
 					time, axis, value,
 				)
+			} else {
 			}
 		}, nil
 	case 5:
@@ -3875,6 +3912,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlPointerData).HandleWlPointerFrame(ctx)
+			} else {
 			}
 		}, nil
 	case 6:
@@ -3896,6 +3934,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerAxisSource(ctx,
 					axisSource,
 				)
+			} else {
 			}
 		}, nil
 	case 7:
@@ -3921,6 +3960,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerAxisStop(ctx,
 					time, axis,
 				)
+			} else {
 			}
 		}, nil
 	case 8:
@@ -3946,6 +3986,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerAxisDiscrete(ctx,
 					axis, discrete,
 				)
+			} else {
 			}
 		}, nil
 	case 9:
@@ -3971,6 +4012,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerAxisValue120(ctx,
 					axis, value120,
 				)
+			} else {
 			}
 		}, nil
 	case 10:
@@ -3996,6 +4038,7 @@ func processEventWlPointer(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(WlPointerData).HandleWlPointerAxisRelativeDirection(ctx,
 					axis, direction,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -4010,7 +4053,7 @@ var interfaceWlPointer = raw.Interface{
 	Requests:       []string{"set_cursor", "release"},
 	Events:         []string{"enter", "leave", "motion", "button", "axis", "frame", "axis_source", "axis_stop", "axis_discrete", "axis_value120", "axis_relative_direction"},
 	EventsFDs:      []int{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-	ProcessEventFn: processEventWlPointer,
+	UnmarshalEvent: unmarshalEventWlPointer,
 }
 
 const (
@@ -4210,7 +4253,7 @@ func (WlKeyboardStub) HandleWlKeyboardModifiers(ctx context.Context, serial uint
 
 func (WlKeyboardStub) HandleWlKeyboardRepeatInfo(ctx context.Context, rate int32, delay int32) {}
 
-func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -4239,6 +4282,8 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(WlKeyboardData).HandleWlKeyboardKeymap(ctx,
 					format, fd, size,
 				)
+			} else {
+				raw.CloseFD(fd)
 			}
 		}, nil
 	case 1:
@@ -4268,6 +4313,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(WlKeyboardData).HandleWlKeyboardEnter(ctx,
 					serial, As[WlSurface](surface), keys,
 				)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -4293,6 +4339,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(WlKeyboardData).HandleWlKeyboardLeave(ctx,
 					serial, As[WlSurface](surface),
 				)
+			} else {
 			}
 		}, nil
 	case 3:
@@ -4326,6 +4373,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(WlKeyboardData).HandleWlKeyboardKey(ctx,
 					serial, time, key, state,
 				)
+			} else {
 			}
 		}, nil
 	case 4:
@@ -4363,6 +4411,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(WlKeyboardData).HandleWlKeyboardModifiers(ctx,
 					serial, modsDepressed, modsLatched, modsLocked, group,
 				)
+			} else {
 			}
 		}, nil
 	case 5:
@@ -4388,6 +4437,7 @@ func processEventWlKeyboard(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(WlKeyboardData).HandleWlKeyboardRepeatInfo(ctx,
 					rate, delay,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -4402,7 +4452,7 @@ var interfaceWlKeyboard = raw.Interface{
 	Requests:       []string{"release"},
 	Events:         []string{"keymap", "enter", "leave", "key", "modifiers", "repeat_info"},
 	EventsFDs:      []int{1, 0, 0, 0, 0, 0},
-	ProcessEventFn: processEventWlKeyboard,
+	UnmarshalEvent: unmarshalEventWlKeyboard,
 }
 
 // This specifies the format of the keymap provided to the
@@ -4570,7 +4620,7 @@ func (WlTouchStub) HandleWlTouchShape(ctx context.Context, id int32, major float
 
 func (WlTouchStub) HandleWlTouchOrientation(ctx context.Context, id int32, orientation float32) {}
 
-func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -4611,6 +4661,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 				userData.(WlTouchData).HandleWlTouchDown(ctx,
 					serial, time, As[WlSurface](surface), id, x, y,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -4640,6 +4691,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 				userData.(WlTouchData).HandleWlTouchUp(ctx,
 					serial, time, id,
 				)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -4673,6 +4725,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 				userData.(WlTouchData).HandleWlTouchMotion(ctx,
 					time, id, x, y,
 				)
+			} else {
 			}
 		}, nil
 	case 3:
@@ -4688,6 +4741,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlTouchData).HandleWlTouchFrame(ctx)
+			} else {
 			}
 		}, nil
 	case 4:
@@ -4703,6 +4757,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlTouchData).HandleWlTouchCancel(ctx)
+			} else {
 			}
 		}, nil
 	case 5:
@@ -4732,6 +4787,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 				userData.(WlTouchData).HandleWlTouchShape(ctx,
 					id, major, minor,
 				)
+			} else {
 			}
 		}, nil
 	case 6:
@@ -4757,6 +4813,7 @@ func processEventWlTouch(o *raw.Object, op uint16, args []byte, fds []int) (raw.
 				userData.(WlTouchData).HandleWlTouchOrientation(ctx,
 					id, orientation,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -4771,7 +4828,7 @@ var interfaceWlTouch = raw.Interface{
 	Requests:       []string{"release"},
 	Events:         []string{"down", "up", "motion", "frame", "cancel", "shape", "orientation"},
 	EventsFDs:      []int{0, 0, 0, 0, 0, 0, 0},
-	ProcessEventFn: processEventWlTouch,
+	UnmarshalEvent: unmarshalEventWlTouch,
 }
 
 // An output describes part of the compositor geometry.  The
@@ -4959,7 +5016,7 @@ func (WlOutputStub) HandleWlOutputName(ctx context.Context, name string) {}
 
 func (WlOutputStub) HandleWlOutputDescription(ctx context.Context, description string) {}
 
-func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -5008,6 +5065,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 				userData.(WlOutputData).HandleWlOutputGeometry(ctx,
 					x, y, physicalWidth, physicalHeight, subpixel, make, model, transform,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -5041,6 +5099,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 				userData.(WlOutputData).HandleWlOutputMode(ctx,
 					flags, width, height, refresh,
 				)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -5056,6 +5115,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(WlOutputData).HandleWlOutputDone(ctx)
+			} else {
 			}
 		}, nil
 	case 3:
@@ -5077,6 +5137,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 				userData.(WlOutputData).HandleWlOutputScale(ctx,
 					factor,
 				)
+			} else {
 			}
 		}, nil
 	case 4:
@@ -5098,6 +5159,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 				userData.(WlOutputData).HandleWlOutputName(ctx,
 					name,
 				)
+			} else {
 			}
 		}, nil
 	case 5:
@@ -5119,6 +5181,7 @@ func processEventWlOutput(o *raw.Object, op uint16, args []byte, fds []int) (raw
 				userData.(WlOutputData).HandleWlOutputDescription(ctx,
 					description,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -5133,7 +5196,7 @@ var interfaceWlOutput = raw.Interface{
 	Requests:       []string{"release"},
 	Events:         []string{"geometry", "mode", "done", "scale", "name", "description"},
 	EventsFDs:      []int{0, 0, 0, 0, 0, 0},
-	ProcessEventFn: processEventWlOutput,
+	UnmarshalEvent: unmarshalEventWlOutput,
 }
 
 // This enumeration describes how the physical
@@ -5242,7 +5305,7 @@ type WlRegionData interface {
 
 type WlRegionStub struct{}
 
-func processEventWlRegion(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlRegion(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	default:
 		return nil, fmt.Errorf("wl_region: invalid event opcode %d", op)
@@ -5256,7 +5319,7 @@ var interfaceWlRegion = raw.Interface{
 	Requests:       []string{"destroy", "add", "subtract"},
 	Events:         []string{},
 	EventsFDs:      []int{},
-	ProcessEventFn: processEventWlRegion,
+	UnmarshalEvent: unmarshalEventWlRegion,
 }
 
 // The global interface exposing sub-surface compositing capabilities.
@@ -5349,7 +5412,7 @@ type WlSubcompositorData interface {
 
 type WlSubcompositorStub struct{}
 
-func processEventWlSubcompositor(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlSubcompositor(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	default:
 		return nil, fmt.Errorf("wl_subcompositor: invalid event opcode %d", op)
@@ -5363,7 +5426,7 @@ var interfaceWlSubcompositor = raw.Interface{
 	Requests:       []string{"destroy", "get_subsurface"},
 	Events:         []string{},
 	EventsFDs:      []int{},
-	ProcessEventFn: processEventWlSubcompositor,
+	UnmarshalEvent: unmarshalEventWlSubcompositor,
 }
 
 const (
@@ -5537,7 +5600,7 @@ type WlSubsurfaceData interface {
 
 type WlSubsurfaceStub struct{}
 
-func processEventWlSubsurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlSubsurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	default:
 		return nil, fmt.Errorf("wl_subsurface: invalid event opcode %d", op)
@@ -5551,7 +5614,7 @@ var interfaceWlSubsurface = raw.Interface{
 	Requests:       []string{"destroy", "set_position", "place_above", "place_below", "set_sync", "set_desync"},
 	Events:         []string{},
 	EventsFDs:      []int{},
-	ProcessEventFn: processEventWlSubsurface,
+	UnmarshalEvent: unmarshalEventWlSubsurface,
 }
 
 const (
@@ -5613,7 +5676,7 @@ type WlFixesData interface {
 
 type WlFixesStub struct{}
 
-func processEventWlFixes(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventWlFixes(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	default:
 		return nil, fmt.Errorf("wl_fixes: invalid event opcode %d", op)
@@ -5627,7 +5690,7 @@ var interfaceWlFixes = raw.Interface{
 	Requests:       []string{"destroy", "destroy_registry"},
 	Events:         []string{},
 	EventsFDs:      []int{},
-	ProcessEventFn: processEventWlFixes,
+	UnmarshalEvent: unmarshalEventWlFixes,
 }
 
 // xdg-shell.xml
@@ -5770,7 +5833,7 @@ type XdgWmBaseStub struct{}
 
 func (XdgWmBaseStub) HandleXdgWmBasePing(ctx context.Context, serial uint32) {}
 
-func processEventXdgWmBase(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventXdgWmBase(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -5791,6 +5854,7 @@ func processEventXdgWmBase(o *raw.Object, op uint16, args []byte, fds []int) (ra
 				userData.(XdgWmBaseData).HandleXdgWmBasePing(ctx,
 					serial,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -5805,7 +5869,7 @@ var interfaceXdgWmBase = raw.Interface{
 	Requests:       []string{"destroy", "create_positioner", "get_xdg_surface", "pong"},
 	Events:         []string{"ping"},
 	EventsFDs:      []int{0},
-	ProcessEventFn: processEventXdgWmBase,
+	UnmarshalEvent: unmarshalEventXdgWmBase,
 }
 
 const (
@@ -6035,7 +6099,7 @@ type XdgPositionerData interface {
 
 type XdgPositionerStub struct{}
 
-func processEventXdgPositioner(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventXdgPositioner(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	default:
 		return nil, fmt.Errorf("xdg_positioner: invalid event opcode %d", op)
@@ -6049,7 +6113,7 @@ var interfaceXdgPositioner = raw.Interface{
 	Requests:       []string{"destroy", "set_size", "set_anchor_rect", "set_anchor", "set_gravity", "set_constraint_adjustment", "set_offset", "set_reactive", "set_parent_size", "set_parent_configure"},
 	Events:         []string{},
 	EventsFDs:      []int{},
-	ProcessEventFn: processEventXdgPositioner,
+	UnmarshalEvent: unmarshalEventXdgPositioner,
 }
 
 const (
@@ -6384,7 +6448,7 @@ type XdgSurfaceStub struct{}
 
 func (XdgSurfaceStub) HandleXdgSurfaceConfigure(ctx context.Context, serial uint32) {}
 
-func processEventXdgSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventXdgSurface(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -6405,6 +6469,7 @@ func processEventXdgSurface(o *raw.Object, op uint16, args []byte, fds []int) (r
 				userData.(XdgSurfaceData).HandleXdgSurfaceConfigure(ctx,
 					serial,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -6419,7 +6484,7 @@ var interfaceXdgSurface = raw.Interface{
 	Requests:       []string{"destroy", "get_toplevel", "get_popup", "set_window_geometry", "ack_configure"},
 	Events:         []string{"configure"},
 	EventsFDs:      []int{0},
-	ProcessEventFn: processEventXdgSurface,
+	UnmarshalEvent: unmarshalEventXdgSurface,
 }
 
 const (
@@ -6960,7 +7025,7 @@ func (XdgToplevelStub) HandleXdgToplevelConfigureBounds(ctx context.Context, wid
 
 func (XdgToplevelStub) HandleXdgToplevelWmCapabilities(ctx context.Context, capabilities []byte) {}
 
-func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -6989,6 +7054,7 @@ func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (
 				userData.(XdgToplevelData).HandleXdgToplevelConfigure(ctx,
 					width, height, states,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -7004,6 +7070,7 @@ func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(XdgToplevelData).HandleXdgToplevelClose(ctx)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -7029,6 +7096,7 @@ func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (
 				userData.(XdgToplevelData).HandleXdgToplevelConfigureBounds(ctx,
 					width, height,
 				)
+			} else {
 			}
 		}, nil
 	case 3:
@@ -7050,6 +7118,7 @@ func processEventXdgToplevel(o *raw.Object, op uint16, args []byte, fds []int) (
 				userData.(XdgToplevelData).HandleXdgToplevelWmCapabilities(ctx,
 					capabilities,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -7064,7 +7133,7 @@ var interfaceXdgToplevel = raw.Interface{
 	Requests:       []string{"destroy", "set_parent", "set_title", "set_app_id", "show_window_menu", "move", "resize", "set_max_size", "set_min_size", "set_maximized", "unset_maximized", "set_fullscreen", "unset_fullscreen", "set_minimized"},
 	Events:         []string{"configure", "close", "configure_bounds", "wm_capabilities"},
 	EventsFDs:      []int{0, 0, 0, 0},
-	ProcessEventFn: processEventXdgToplevel,
+	UnmarshalEvent: unmarshalEventXdgToplevel,
 }
 
 const (
@@ -7360,7 +7429,7 @@ func (XdgPopupStub) HandleXdgPopupPopupDone(ctx context.Context) {}
 
 func (XdgPopupStub) HandleXdgPopupRepositioned(ctx context.Context, token uint32) {}
 
-func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {
+func unmarshalEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {
 	switch op {
 	case 0:
 		var (
@@ -7393,6 +7462,7 @@ func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw
 				userData.(XdgPopupData).HandleXdgPopupConfigure(ctx,
 					x, y, width, height,
 				)
+			} else {
 			}
 		}, nil
 	case 1:
@@ -7408,6 +7478,7 @@ func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw
 		return func(ctx context.Context) {
 			if userData := o.UserData(); userData != nil {
 				userData.(XdgPopupData).HandleXdgPopupPopupDone(ctx)
+			} else {
 			}
 		}, nil
 	case 2:
@@ -7429,6 +7500,7 @@ func processEventXdgPopup(o *raw.Object, op uint16, args []byte, fds []int) (raw
 				userData.(XdgPopupData).HandleXdgPopupRepositioned(ctx,
 					token,
 				)
+			} else {
 			}
 		}, nil
 	default:
@@ -7443,7 +7515,7 @@ var interfaceXdgPopup = raw.Interface{
 	Requests:       []string{"destroy", "grab", "reposition"},
 	Events:         []string{"configure", "popup_done", "repositioned"},
 	EventsFDs:      []int{0, 0, 0},
-	ProcessEventFn: processEventXdgPopup,
+	UnmarshalEvent: unmarshalEventXdgPopup,
 }
 
 const (

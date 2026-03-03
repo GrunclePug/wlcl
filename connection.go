@@ -114,8 +114,8 @@ func (c *Connection) Dispatch(ctx context.Context) error {
 }
 
 // Flush flushes the outgoing message buffer.
-func (c *Connection) Flush(ctx context.Context) error {
-	return (*raw.Connection)(c).Flush(ctx)
+func (c *Connection) Flush() error {
+	return (*raw.Connection)(c).Flush()
 }
 
 // Err returns the first connection error, if any.

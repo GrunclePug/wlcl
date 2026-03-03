@@ -219,9 +219,9 @@ func writeStub(w *bytes.Buffer, iface *Interface) {
 	}
 }
 
-func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
+func writeUnmarshalEvent(w *bytes.Buffer, iface *Interface) {
 	writeLnf(w,
-		`func processEvent%s(o *raw.Object, op uint16, args []byte, fds []int) (raw.DispatchFunc, error) {`,
+		`func unmarshalEvent%s(o *raw.Object, op uint16, args []byte, fds []int) (raw.HandleEventFunc, error) {`,
 		iface.ident)
 
 	writeLnf(w, `switch op {`)
@@ -300,6 +300,14 @@ func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 		writeLnf(w, ``)
 		writeLnf(w, `)`)
 
+		writeLnf(w, `} else {`)
+
+		for _, arg := range event.Args {
+			if arg.Type == typeFD {
+				writeLnf(w, "raw.CloseFD(%s)", arg.ident)
+			}
+		}
+
 		writeLnf(w, `}`)
 
 		writeLnf(w, `}, nil`)
@@ -353,7 +361,7 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 		writeStub(w, iface)
 		writeLnf(w, ``)
 
-		writeProcessEvent(w, iface)
+		writeUnmarshalEvent(w, iface)
 		writeLnf(w, ``)
 
 		writeLnf(w, `const %sName = %q`, iface.ident, iface.Name)
@@ -386,7 +394,7 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 		}
 		writeLnf(w, `},`)
 
-		writeLnf(w, `ProcessEventFn: processEvent%s,`, iface.ident)
+		writeLnf(w, `UnmarshalEvent: unmarshalEvent%s,`, iface.ident)
 		writeLnf(w, `}`)
 		writeLnf(w, ``)
 

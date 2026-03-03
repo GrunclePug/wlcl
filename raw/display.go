@@ -18,6 +18,7 @@ func (d display) HandleWlDisplayDeleteId(ctx context.Context, id uint32) {
 	c := d.conn
 
 	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	c.deleteObject(id)
-	c.mu.Unlock()
 }

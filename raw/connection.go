@@ -14,6 +14,11 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+const (
+	nMaxBytes = 4096
+	nMaxFDs   = 28
+)
+
 const waylandDebugEnv = "WAYLAND_DEBUG"
 
 var ErrClosed = errors.New("connection closed")
@@ -24,8 +29,10 @@ type Connection struct {
 	unix   *net.UnixConn
 	ifaces Interfaces
 
-	dispatchFuncs     chan DispatchFunc
-	dispatchSemaphore chan struct{}
+	handleEventFuncs     chan HandleEventFunc
+	handleEventSemaphore chan struct{}
+
+	done chan struct{}
 
 	writeBuf writeBuf
 
@@ -53,20 +60,21 @@ func NewConnection(netConn net.Conn) (*Connection, error) {
 	debug := os.Getenv(waylandDebugEnv)
 
 	c := &Connection{
-		unix:              unix,
-		ifaces:            nil,
-		dispatchFuncs:     make(chan DispatchFunc),
-		dispatchSemaphore: make(chan struct{}),
-		writeBuf:          writeBuf{},
-		mu:                sync.Mutex{},
-		clientObjects:     nil,
-		serverObjects:     nil,
-		err:               nil,
-		errMu:             sync.RWMutex{},
-		debugLoggerFn:     defaultDebugLoggerFn,
-		debug:             debug == "1" || debug == "client",
-		debugSb:           strings.Builder{},
-		debugCont:         false,
+		unix:                 unix,
+		ifaces:               nil,
+		handleEventFuncs:     make(chan HandleEventFunc),
+		handleEventSemaphore: make(chan struct{}),
+		done:                 make(chan struct{}),
+		writeBuf:             writeBuf{},
+		mu:                   sync.Mutex{},
+		clientObjects:        nil,
+		serverObjects:        nil,
+		err:                  nil,
+		errMu:                sync.RWMutex{},
+		debugLoggerFn:        defaultDebugLoggerFn,
+		debug:                debug == "1" || debug == "client",
+		debugSb:              strings.Builder{},
+		debugCont:            false,
 	}
 
 	go c.run()
@@ -97,29 +105,26 @@ func (c *Connection) Init(ifaces Interfaces) *Object {
 }
 
 func (c *Connection) Dispatch(ctx context.Context) error {
-	if err := c.Err(); err != nil {
-		return err
-	} else if !c.flushWriteBuf() {
-		return c.Err()
+	if err := c.Flush(); err != nil {
+		return nil
 	}
 
 	select {
 	case <-ctx.Done():
 		//nolint:wrapcheck // It's fine
 		return ctx.Err()
-	case fn, ok := <-c.dispatchFuncs:
-		if ok {
-			defer func() {
-				c.dispatchSemaphore <- struct{}{}
-			}()
+	case fn := <-c.handleEventFuncs:
+		// defer in case a user handler panics
+		defer func() {
+			c.handleEventSemaphore <- struct{}{}
+		}()
 
-			fn(ctx)
-		}
+		fn(ctx)
 		return c.Err()
 	}
 }
 
-func (c *Connection) Flush(ctx context.Context) error {
+func (c *Connection) Flush() error {
 	if err := c.Err(); err != nil {
 		return err
 	} else if !c.flushWriteBuf() {
@@ -132,26 +137,12 @@ func (c *Connection) Flush(ctx context.Context) error {
 func (c *Connection) Err() error {
 	c.errMu.RLock()
 	defer c.errMu.RUnlock()
+
 	return c.err
 }
 
 func (c *Connection) Close() error {
-	c.errMu.Lock()
-	defer c.errMu.Unlock()
-
-	if c.err != nil {
-		return c.err
-	}
-
-	if err := c.unix.Close(); err != nil {
-		if c.err == nil {
-			c.err = err
-		}
-		return c.err
-	}
-
-	c.err = ErrClosed
-	return nil
+	return c.setError(ErrClosed)
 }
 
 func (c *Connection) SetDebugLoggerFunc(fn DebugLoggerFunc) {
@@ -211,37 +202,31 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 }
 
 func (c *Connection) run() {
-	defer func() {
-		close(c.dispatchFuncs)
-		_ = c.unix.Close()
+	var (
+		startBytes, endBytes int // Invariant: endBytes - startBytes <= nMaxBytes
+		startFDs, endFDs     int // Invariant: endFDs - startFDs <= nMaxFDs
 
+		// Avoid ring buffer misery by using sliding windows and a bit more memory
+		bytes [nMaxBytes * 2]byte
+		fds   [nMaxFDs * 2]int
+
+		control [128]byte
+	)
+
+	defer func() {
+		closeFDs(fds[startFDs:endFDs])
 		c.writeBuf.clear()
-	}()
 
-	var header [8]byte
-	var control [128]byte
-
-	fds := make([]int, 0, 28)
-	defer func() {
-		for _, fd := range fds {
-			_ = unix.Close(fd)
-		}
+		_ = c.unix.Close()
 	}()
 
 	for {
-		nBytes, nControl, _, _, err := c.unix.ReadMsgUnix(header[:], control[:])
+		nBytes, nControl, _, _, err := c.unix.ReadMsgUnix(bytes[endBytes:][:nMaxBytes], control[:])
 		if err != nil {
 			c.setError(fmt.Errorf("net.UnixConn.ReadMsgUnix: %w", err))
 			return
-		} else if nBytes != len(header) {
-			c.setError(fmt.Errorf("short read of header: %v bytes", nBytes))
-			return
 		}
-
-		id := binary.NativeEndian.Uint32(header[0:4])
-
-		opAndSize := int(binary.NativeEndian.Uint32(header[4:8]))
-		op, size := uint16(opAndSize&0xffff), opAndSize>>16
+		endBytes += nBytes
 
 		if nControl > 0 {
 			ctrl, err := unix.ParseSocketControlMessage(control[:nControl])
@@ -249,84 +234,102 @@ func (c *Connection) run() {
 				c.setError(fmt.Errorf("unix.ParseSocketControlMessage: %w", err))
 				return
 			}
+
 			for _, msg := range ctrl {
 				rights, err := unix.ParseUnixRights(&msg)
 				if err != nil {
 					c.setError(fmt.Errorf("unix.ParseUnixRights: %w", err))
 					return
 				}
-				fds = append(fds, rights...)
+
+				if copy(fds[endFDs:], rights) < len(rights) {
+					panic("wlcl: the compositor has sent way too many file descriptors?")
+				}
+				endFDs += len(rights)
 			}
 		}
 
-		argsSize := size - 8
-		var args []byte
-		if argsSize > 0 {
-			args = make([]byte, argsSize)
-			if _, err = c.unix.Read(args); err != nil {
-				c.setError(fmt.Errorf("net.UnixConn.Read: %w", err))
+		for endBytes-startBytes >= 8 {
+			bytes, fds := bytes[startBytes:], fds[startFDs:]
+
+			opAndSize := int(binary.NativeEndian.Uint32(bytes[4:8]))
+			op, size := uint16(opAndSize&0xffff), opAndSize>>16
+
+			if len(bytes) < size {
+				break
+			}
+
+			id := binary.NativeEndian.Uint32(bytes[0:4])
+
+			handleEventFn, nFDs, err := c.processEvent(id, op, bytes[:size], fds)
+			if err != nil {
+				c.setError(err)
+				return
+			}
+
+			if handleEventFn != nil {
+				select {
+				case c.handleEventFuncs <- handleEventFn:
+					<-c.handleEventSemaphore
+				case <-c.done:
+					return
+				}
+			} else {
+				// No user data; just close the consumed file descriptors
+				closeFDs(fds[:nFDs])
+			}
+
+			startBytes += size
+			startFDs += nFDs
+
+			// Handling an event could've set an error, check for it here
+			if err := c.Err(); err != nil {
 				return
 			}
 		}
 
-		dispatchFn, err := func() (DispatchFunc, error) {
-			c.mu.Lock()
-			defer c.mu.Unlock()
-
-			o := c.getObject(id)
-			if o == nil || o.destroyed {
-				status := "unknown"
-				nFDs := 0
-
-				if o != nil {
-					status = "zombie"
-					nFDs = o.iface.EventsFDs[op]
-				}
-
-				c.debugLogf("discarded [%s]#%d.[event %d] (%d fd, %d byte)", status, id, op, nFDs, size)
-				c.debugFlush()
-
-				//nolint:nilnil // nil is a valid function value
-				return nil, nil
-			}
-
-			iface := o.iface
-			nFDs := iface.EventsFDs[op]
-
-			c.debugLogf("-> %s#%d.%s(", iface.Name, o.id, iface.Events[op])
-
-			fn, err := iface.ProcessEventFn(o, op, args, fds)
-			if err != nil {
-				return nil, err
-			}
-
-			if fn == nil {
-				for _, fd := range fds[:nFDs] {
-					_ = unix.Close(fd)
-				}
-			}
-			fds = fds[nFDs:]
-
-			c.debugLogf(")")
-			c.debugFlush()
-
-			return fn, nil
-		}()
-		if err != nil {
-			c.setError(err)
-			return
-		} else if dispatchFn == nil {
-			continue
-		}
-
-		c.dispatchFuncs <- dispatchFn
-		<-c.dispatchSemaphore
-
-		// Might've got a protocol error
-		if err := c.Err(); err != nil {
-			return
-		}
+		// Move the sliding windows
+		startBytes, endBytes = 0, copy(bytes[:], bytes[startBytes:endBytes])
+		startFDs, endFDs = 0, copy(fds[:], fds[startFDs:endFDs])
 	}
+}
+
+// processEvent returns a function that calls the user handler and the number of
+// consumed file descriptors.
+func (c *Connection) processEvent(id uint32, op uint16, data []byte, fds []int) (HandleEventFunc, int, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	o := c.getObject(id)
+	if o == nil || o.destroyed {
+		status := "unknown"
+		nFDs := 0
+
+		if o != nil {
+			status = "zombie"
+			nFDs = o.iface.EventsFDs[op]
+		}
+
+		c.debugLogf("discarded [%s]#%d.[event %d] (%d fd, %d byte)", status, id, op, nFDs, len(data))
+		c.debugFlush()
+
+		return nil, nFDs, nil
+	}
+
+	iface := o.iface
+	nFDs := iface.EventsFDs[op]
+
+	c.debugLogf("-> %s#%d.%s(", iface.Name, o.id, iface.Events[op])
+
+	fn, err := iface.UnmarshalEvent(o, op, data[8:], fds)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	c.debugLogf(")")
+	c.debugFlush()
+
+	return fn, nFDs, nil
 }
 
 func (c *Connection) flushWriteBuf() bool {
@@ -349,14 +352,21 @@ func (c *Connection) flushWriteBuf() bool {
 	return true
 }
 
-func (c *Connection) setError(err error) {
+// setError sets the connection error. If there's an error already, no change is
+// made and that error is returned; otherwise, the connection error is set to
+// err and nil is returned.
+func (c *Connection) setError(err error) error {
 	c.errMu.Lock()
+	defer c.errMu.Unlock()
 
 	if c.err == nil {
-		c.err = err
+		close(c.done)
+		c.err, err = err, nil
+	} else {
+		err = c.err
 	}
 
-	c.errMu.Unlock()
+	return err
 }
 
 func defaultDebugLoggerFn(msg string) {

@@ -81,6 +81,8 @@ linters:
       forbid-mutex: true
     errcheck:
       check-type-assertions: true
+      exclude-functions:
+        - (*hazelnut.eclair.cafe/wlcl/raw.Connection).setError
     errorlint:
       errorf: false
     exhaustruct:
@@ -89,6 +91,7 @@ linters:
         - '.*Data'
     gosec:
       excludes:
+        - G104 # errors unhandled (checked with errcheck)
         - G115 # integer overflow conversion
         - G304 # potential file inclusion via variable
         - G306 # expect WriteFile permissions to be 0600 or less
