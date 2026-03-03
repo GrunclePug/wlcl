@@ -1,5 +1,5 @@
-// Program wlclgen generates protocol marshalling code from an XML protocol
-// description.
+// Program wlclgen generates message marshalling and unmarshalling code from
+// Wayland protocol descriptions.
 package main
 
 import (
