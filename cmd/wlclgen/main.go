@@ -6,9 +6,11 @@ import (
 	"bytes"
 	"encoding/xml"
 	"flag"
+	"fmt"
 	"go/format"
 	"log"
 	"os"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -430,6 +432,11 @@ func writeInterfaces(w *bytes.Buffer, protos []Protocol) {
 func main() {
 	var pkgName, outPath string
 
+	flag.Usage = func() {
+		fmt.Printf("Usage: %s [options] <input files...>\n", path.Base(os.Args[0]))
+		flag.PrintDefaults()
+	}
+
 	flag.StringVar(&pkgName, "package", "main", "Package name")
 	flag.StringVar(&outPath, "out", "gen.go", "Output file path")
 	flag.Parse()
@@ -438,6 +445,10 @@ func main() {
 	writeHeader(&b, pkgName)
 
 	args := flag.Args()
+	if len(args) == 0 {
+		flag.Usage()
+		os.Exit(1)
+	}
 
 	var protos []Protocol
 	for _, glob := range args {
@@ -460,6 +471,10 @@ func main() {
 
 			protos = append(protos, proto)
 		}
+	}
+
+	if len(protos) == 0 {
+		log.Fatal("No input files found")
 	}
 
 	for _, proto := range protos {
