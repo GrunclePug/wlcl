@@ -117,9 +117,7 @@ func (c *Connection) Dispatch(ctx context.Context) error {
 				c.dispatchSemaphore <- struct{}{}
 			}()
 
-			if fn != nil {
-				fn(ctx)
-			}
+			fn(ctx)
 		}
 		return c.Err()
 	}
@@ -311,6 +309,8 @@ func (c *Connection) run() {
 		if err != nil {
 			c.setError(err)
 			return
+		} else if dispatchFn == nil {
+			continue
 		}
 
 		c.dispatchFuncs <- dispatchFn
