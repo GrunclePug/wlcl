@@ -20,13 +20,6 @@ var ErrClosed = errors.New("connection closed")
 
 type DebugLoggerFunc = func(msg string)
 
-type writeBuf struct {
-	nBytes int
-	nFDs   int
-	bytes  [4096]byte
-	fds    [28]int
-}
-
 type Connection struct {
 	unix   *net.UnixConn
 	ifaces Interfaces
@@ -174,42 +167,42 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 	c.debugLogf(")")
 	c.debugFlush()
 
-	for i, fd := range fds {
-		duped, err := unix.Dup(fd)
-		if err != nil {
-			c.setError(fmt.Errorf("unix.Dup: %w", err))
-
-			for j := range i {
-				_ = unix.Close(fds[j])
-			}
-
-			return
-		}
-
-		fds[i] = duped
-	}
+	size := len(args) + 8
 
 	b := &c.writeBuf
 
-	size := len(args) + 8
-	if size+b.nBytes > len(b.bytes) || len(fds)+b.nFDs > len(b.fds) {
+	if size > len(b.bytes) || len(fds) > len(b.fds) {
+		panic(fmt.Sprintf("wlcl: tried to send a too big request (%d/%d bytes, %d/%d fds)",
+			size, len(b.bytes), len(fds), len(b.fds)))
+	} else if size+b.nBytes > len(b.bytes) || len(fds)+b.nFDs > len(b.fds) {
 		if !c.flushWriteBuf() {
 			return
 		}
 	}
 
-	bufBytes, bufFDs := b.bytes[b.nBytes:], b.fds[b.nFDs:]
-
+	bufBytes := b.bytes[b.nBytes:]
 	binary.NativeEndian.PutUint32(bufBytes[0:4], o.id)
 	binary.NativeEndian.PutUint32(bufBytes[4:8], uint32((len(args)+8)<<16)|uint32(op))
 	b.nBytes += 8 + copy(bufBytes[8:], args)
-	b.nFDs += copy(bufFDs, fds)
+
+	for _, fd := range fds {
+		fd, err := unix.FcntlInt(uintptr(fd), unix.F_DUPFD_CLOEXEC, 0)
+		if err != nil {
+			c.setError(fmt.Errorf("dup: %v", err))
+			return
+		}
+
+		b.fds[b.nFDs] = fd
+		b.nFDs++
+	}
 }
 
 func (c *Connection) run() {
-	defer close(c.dispatchFuncs)
 	defer func() {
+		close(c.dispatchFuncs)
 		_ = c.unix.Close()
+
+		c.writeBuf.clear()
 	}()
 
 	var header [8]byte
@@ -329,20 +322,17 @@ func (c *Connection) flushWriteBuf() bool {
 		return true
 	}
 
-	if _, _, err := c.unix.WriteMsgUnix(b.bytes[:b.nBytes], unix.UnixRights(b.fds[:b.nFDs]...), nil); err != nil {
+	_, _, err := c.unix.WriteMsgUnix(b.bytes[:b.nBytes], unix.UnixRights(b.fds[:b.nFDs]...), nil)
+	b.clear()
+
+	if err != nil {
 		if !errors.Is(err, unix.EPIPE) {
 			c.setError(fmt.Errorf("net.UnixConn.WriteMsgUnix: %w", err))
-		}
-
-		for _, fd := range b.fds[:b.nFDs] {
-			_ = unix.Close(fd)
 		}
 
 		return false
 	}
 
-	b.nBytes = 0
-	b.nFDs = 0
 	return true
 }
 
