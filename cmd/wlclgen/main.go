@@ -328,6 +328,10 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 		writeLnf(w, `func (o %s) IsSet() bool { return o.raw != nil }`, iface.ident)
 		writeLnf(w, ``)
 
+		writeLnf(w, `// Version returns the object's version.`)
+		writeLnf(w, `func (o %s) Version() uint32 { return o.raw.Version() }`, iface.ident)
+		writeLnf(w, ``)
+
 		writeLnf(w, `// UserData returns the object's user data.`)
 		writeLnf(w, `func (o %s) UserData() %sData { return o.raw.UserData().(%sData) }`,
 			iface.ident, iface.ident, iface.ident)

@@ -56,6 +56,9 @@ func (o WlDisplay) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Con
 // IsSet returns true if the object is valid (non-zero).
 func (o WlDisplay) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlDisplay) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlDisplay) UserData() WlDisplayData { return o.raw.UserData().(WlDisplayData) }
 
@@ -236,6 +239,9 @@ func (o WlRegistry) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Co
 // IsSet returns true if the object is valid (non-zero).
 func (o WlRegistry) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlRegistry) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlRegistry) UserData() WlRegistryData { return o.raw.UserData().(WlRegistryData) }
 
@@ -367,6 +373,9 @@ func (o WlCallback) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Co
 // IsSet returns true if the object is valid (non-zero).
 func (o WlCallback) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlCallback) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlCallback) UserData() WlCallbackData { return o.raw.UserData().(WlCallbackData) }
 
@@ -435,6 +444,9 @@ func (o WlCompositor) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlCompositor) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlCompositor) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlCompositor) UserData() WlCompositorData { return o.raw.UserData().(WlCompositorData) }
@@ -505,6 +517,9 @@ func (o WlShmPool) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Con
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlShmPool) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlShmPool) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlShmPool) UserData() WlShmPoolData { return o.raw.UserData().(WlShmPoolData) }
@@ -614,6 +629,9 @@ func (o WlShm) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn())
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlShm) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlShm) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlShm) UserData() WlShmData { return o.raw.UserData().(WlShmData) }
@@ -893,6 +911,9 @@ func (o WlBuffer) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn
 // IsSet returns true if the object is valid (non-zero).
 func (o WlBuffer) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlBuffer) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlBuffer) UserData() WlBufferData { return o.raw.UserData().(WlBufferData) }
 
@@ -982,6 +1003,9 @@ func (o WlDataOffer) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.C
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlDataOffer) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlDataOffer) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlDataOffer) UserData() WlDataOfferData { return o.raw.UserData().(WlDataOfferData) }
@@ -1273,6 +1297,9 @@ func (o WlDataSource) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlDataSource) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlDataSource) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlDataSource) UserData() WlDataSourceData { return o.raw.UserData().(WlDataSourceData) }
@@ -1570,6 +1597,9 @@ func (o WlDataDevice) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlDataDevice) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlDataDevice) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlDataDevice) UserData() WlDataDeviceData { return o.raw.UserData().(WlDataDeviceData) }
@@ -1902,6 +1932,9 @@ func (o WlDataDeviceManager) Conn() *wlcl.Connection { return (*wlcl.Connection)
 // IsSet returns true if the object is valid (non-zero).
 func (o WlDataDeviceManager) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlDataDeviceManager) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlDataDeviceManager) UserData() WlDataDeviceManagerData {
 	return o.raw.UserData().(WlDataDeviceManagerData)
@@ -2007,6 +2040,9 @@ func (o WlShell) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn(
 // IsSet returns true if the object is valid (non-zero).
 func (o WlShell) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlShell) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlShell) UserData() WlShellData { return o.raw.UserData().(WlShellData) }
 
@@ -2077,6 +2113,9 @@ func (o WlShellSurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.ra
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlShellSurface) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlShellSurface) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlShellSurface) UserData() WlShellSurfaceData { return o.raw.UserData().(WlShellSurfaceData) }
@@ -2505,6 +2544,9 @@ func (o WlSurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Con
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlSurface) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlSurface) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlSurface) UserData() WlSurfaceData { return o.raw.UserData().(WlSurfaceData) }
@@ -3121,6 +3163,9 @@ func (o WlSeat) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn()
 // IsSet returns true if the object is valid (non-zero).
 func (o WlSeat) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlSeat) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlSeat) UserData() WlSeatData { return o.raw.UserData().(WlSeatData) }
 
@@ -3338,6 +3383,9 @@ func (o WlPointer) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Con
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlPointer) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlPointer) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlPointer) UserData() WlPointerData { return o.raw.UserData().(WlPointerData) }
@@ -4033,6 +4081,9 @@ func (o WlKeyboard) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Co
 // IsSet returns true if the object is valid (non-zero).
 func (o WlKeyboard) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlKeyboard) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlKeyboard) UserData() WlKeyboardData { return o.raw.UserData().(WlKeyboardData) }
 
@@ -4393,6 +4444,9 @@ func (o WlTouch) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn(
 // IsSet returns true if the object is valid (non-zero).
 func (o WlTouch) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlTouch) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlTouch) UserData() WlTouchData { return o.raw.UserData().(WlTouchData) }
 
@@ -4734,6 +4788,9 @@ func (o WlOutput) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlOutput) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlOutput) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlOutput) UserData() WlOutputData { return o.raw.UserData().(WlOutputData) }
@@ -5131,6 +5188,9 @@ func (o WlRegion) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn
 // IsSet returns true if the object is valid (non-zero).
 func (o WlRegion) IsSet() bool { return o.raw != nil }
 
+// Version returns the object's version.
+func (o WlRegion) Version() uint32 { return o.raw.Version() }
+
 // UserData returns the object's user data.
 func (o WlRegion) UserData() WlRegionData { return o.raw.UserData().(WlRegionData) }
 
@@ -5226,6 +5286,9 @@ func (o WlSubcompositor) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.r
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlSubcompositor) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlSubcompositor) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlSubcompositor) UserData() WlSubcompositorData {
@@ -5363,6 +5426,9 @@ func (o WlSubsurface) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlSubsurface) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlSubsurface) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlSubsurface) UserData() WlSubsurfaceData { return o.raw.UserData().(WlSubsurfaceData) }
@@ -5502,6 +5568,9 @@ func (o WlFixes) Conn() *wlcl.Connection { return (*wlcl.Connection)(o.raw.Conn(
 
 // IsSet returns true if the object is valid (non-zero).
 func (o WlFixes) IsSet() bool { return o.raw != nil }
+
+// Version returns the object's version.
+func (o WlFixes) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlFixes) UserData() WlFixesData { return o.raw.UserData().(WlFixesData) }
