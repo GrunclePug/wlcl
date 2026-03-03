@@ -119,6 +119,16 @@ func (c *Connection) Dispatch(ctx context.Context) error {
 	}
 }
 
+func (c *Connection) Flush(ctx context.Context) error {
+	if err := c.Err(); err != nil {
+		return err
+	} else if !c.flushWriteBuf() {
+		return c.Err()
+	}
+
+	return nil
+}
+
 func (c *Connection) Err() error {
 	c.errMu.RLock()
 	defer c.errMu.RUnlock()
