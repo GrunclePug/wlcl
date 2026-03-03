@@ -7,6 +7,27 @@ import (
 	"unicode/utf8"
 )
 
+var forbiddenIdents = map[string]struct{}{
+	// Packages
+	"context": {},
+	"fmt":     {},
+	"wlcl":    {},
+	"raw":     {},
+
+	// Function variables
+	"o":        {},
+	"op":       {},
+	"args":     {},
+	"fds":      {},
+	"err":      {},
+	"conn":     {},
+	"ctx":      {},
+	"userData": {},
+
+	// Package variables
+	"paddedSize": {},
+}
+
 func initMessage(msg *Message) {
 	msg.ident = toUpperIdent(msg.Name)
 	for _, arg := range msg.Args {
@@ -67,7 +88,7 @@ func toIndent(name string, lower bool) string {
 	}
 
 	ident := sb.String()
-	if token.Lookup(ident).IsKeyword() {
+	if _, ok := forbiddenIdents[ident]; ok || token.Lookup(ident).IsKeyword() {
 		ident += "_"
 	}
 	return ident
