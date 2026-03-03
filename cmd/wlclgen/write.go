@@ -28,10 +28,10 @@ func writeText(w *bytes.Buffer, text string) {
 	lines := strings.Split(text, "\n")
 
 	// Trim empty lines
-	for strings.TrimSpace(lines[0]) == "" {
+	for len(lines) > 0 && strings.TrimSpace(lines[0]) == "" {
 		lines = lines[1:]
 	}
-	for strings.TrimSpace(lines[len(lines)-1]) == "" {
+	for len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1]) == "" {
 		lines = lines[:len(lines)-1]
 	}
 	if len(lines) == 0 {
