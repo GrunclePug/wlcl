@@ -20,11 +20,11 @@ const (
 var (
 	// ErrNoWaylandDisplay indicates that the WAYLAND_DISPLAY environment
 	// variable is unset.
-	ErrNoWaylandDisplay = fmt.Errorf("%v is unset", waylandDisplayEnv)
+	ErrNoWaylandDisplay = fmt.Errorf("%s is unset", waylandDisplayEnv)
 
 	// ErrNoRuntimeDir indicates that the XDG_RUNTIME_DIR environment variable
 	// is unset or invalid.
-	ErrNoRuntimeDir = fmt.Errorf("%v is unset or invalid", runtimeDirEnv)
+	ErrNoRuntimeDir = fmt.Errorf("%s is unset or invalid", runtimeDirEnv)
 
 	// ErrClosed indicates that a connection has been closed.
 	ErrClosed = raw.ErrClosed
