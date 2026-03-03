@@ -77,7 +77,7 @@ func Connect(ctx context.Context, name string) (*Connection, error) {
 }
 
 // ConnectToFD connects to a Wayland compositor on an already open file
-// descriptor.
+// descriptor. The file descriptor will be closed, even if this function fails.
 func ConnectToFD(fd int) (*Connection, error) {
 	file := os.NewFile(uintptr(fd), waylandSocketEnv)
 	netConn, err := net.FileConn(file)
