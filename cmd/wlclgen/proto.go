@@ -16,6 +16,8 @@ const (
 type Protocol struct {
 	Copyright  string       `xml:"copyright"`
 	Interfaces []*Interface `xml:"interface"`
+
+	path string
 }
 
 type Interface struct {

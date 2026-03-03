@@ -18,6 +18,8 @@ func As[T ~struct {
 	raw *raw.Object
 }](o wlcl.Object) T { return T{raw: o} }
 
+// wayland.xml
+
 // Copyright © 2008-2011 Kristian Høgsberg
 // Copyright © 2010-2011 Intel Corporation
 // Copyright © 2012-2013 Collabora, Ltd.

@@ -312,6 +312,9 @@ func writeProcessEvent(w *bytes.Buffer, iface *Interface) {
 }
 
 func writeProtocol(w *bytes.Buffer, p *Protocol) {
+	writeLnf(w, "// %s", p.path)
+	writeLnf(w, ``)
+
 	writeText(w, p.Copyright)
 	writeLnf(w, ``)
 
@@ -445,7 +448,7 @@ func main() {
 			if err := xml.Unmarshal(inData, &proto); err != nil {
 				log.Fatalf("%s: %v", match, err)
 			}
-			initProtocol(&proto)
+			initProtocol(&proto, match)
 
 			protos = append(protos, proto)
 		}

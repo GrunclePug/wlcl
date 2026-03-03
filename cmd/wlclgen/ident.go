@@ -57,10 +57,11 @@ func initInterface(iface *Interface) {
 	}
 }
 
-func initProtocol(proto *Protocol) {
+func initProtocol(proto *Protocol, path string) {
 	for _, iface := range proto.Interfaces {
 		initInterface(iface)
 	}
+	proto.path = path
 }
 
 func toUpperIdent(name string) string {

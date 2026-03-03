@@ -18,6 +18,8 @@ func As[T ~struct {
 	raw *raw.Object
 }](o wlcl.Object) T { return T{raw: o} }
 
+// single-pixel-buffer-v1.xml
+
 // Copyright © 2022 Simon Ser
 //
 // Permission is hereby granted, free of charge, to any person obtaining a
@@ -128,6 +130,8 @@ var interfaceWpSinglePixelBufferManagerV1 = raw.Interface{
 	EventsFDs:      []int{},
 	ProcessEventFn: processEventWpSinglePixelBufferManagerV1,
 }
+
+// viewporter.xml
 
 // Copyright © 2013-2016 Collabora, Ltd.
 //
@@ -388,6 +392,8 @@ const (
 	WpViewportErrorOutOfBuffer = 2
 	WpViewportErrorNoSurface   = 3
 )
+
+// wayland.xml
 
 // Copyright © 2008-2011 Kristian Høgsberg
 // Copyright © 2010-2011 Intel Corporation
@@ -5998,6 +6004,8 @@ var interfaceWlFixes = raw.Interface{
 	EventsFDs:      []int{},
 	ProcessEventFn: processEventWlFixes,
 }
+
+// xdg-shell.xml
 
 // Copyright © 2008-2013 Kristian Høgsberg
 // Copyright © 2013      Rafael Antognolli
