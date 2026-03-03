@@ -5,7 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"math"
+
+	"golang.org/x/sys/unix"
 
 	"hazelnut.eclair.cafe/wlcl"
 	"hazelnut.eclair.cafe/wlcl/examples/hello-wayland/proto"
@@ -17,21 +18,17 @@ type Client struct {
 	proto.XdgSurfaceStub
 	proto.XdgToplevelStub
 
-	Registry                 proto.WlRegistry
-	Compositor               proto.WlCompositor
-	XdgWmBase                proto.XdgWmBase
-	Viewporter               proto.WpViewporter
-	SinglePixelBufferManager proto.WpSinglePixelBufferManagerV1
+	Registry   proto.WlRegistry
+	Compositor proto.WlCompositor
+	XdgWmBase  proto.XdgWmBase
+	WlShm      proto.WlShm
 
 	Surface     proto.WlSurface
-	Viewport    proto.WpViewport
 	XdgSurface  proto.XdgSurface
 	XdgToplevel proto.XdgToplevel
 
 	Configured bool
 	Closed     bool
-
-	NextWidth, NextHeight int32
 }
 
 func (c *Client) HandleWlRegistryGlobal(ctx context.Context, name uint32, iface string, version uint32) {
@@ -40,10 +37,8 @@ func (c *Client) HandleWlRegistryGlobal(ctx context.Context, name uint32, iface 
 		c.Compositor = proto.As[proto.WlCompositor](c.Registry.Bind(name, iface, 1))
 	case proto.XdgWmBaseName:
 		c.XdgWmBase = proto.As[proto.XdgWmBase](c.Registry.Bind(name, iface, 1))
-	case proto.WpViewporterName:
-		c.Viewporter = proto.As[proto.WpViewporter](c.Registry.Bind(name, iface, 1))
-	case proto.WpSinglePixelBufferManagerV1Name:
-		c.SinglePixelBufferManager = proto.As[proto.WpSinglePixelBufferManagerV1](c.Registry.Bind(name, iface, 1))
+	case proto.WlShmName:
+		c.WlShm = proto.As[proto.WlShm](c.Registry.Bind(name, iface, 1))
 	}
 }
 
@@ -53,12 +48,10 @@ func (c *Client) HandleXdgSurfaceConfigure(ctx context.Context, serial uint32) {
 	if !c.Configured {
 		c.Configured = true
 
-		buffer := c.SinglePixelBufferManager.CreateU32RgbaBuffer(
-			math.MaxUint32, 0, math.MaxUint32, math.MaxUint32)
+		buffer := c.createBuffer()
 		c.Surface.Attach(buffer, 0, 0)
 	}
 
-	c.Viewport.SetDestination(c.NextWidth, c.NextHeight)
 	c.Surface.Commit()
 }
 
@@ -66,13 +59,33 @@ func (c *Client) HandleXdgToplevelClose(ctx context.Context) {
 	c.Closed = true
 }
 
-func (c *Client) HandleXdgToplevelConfigure(ctx context.Context, width int32, height int32, states []byte) {
-	if width != 0 {
-		c.NextWidth = width
+func (c *Client) createBuffer() proto.WlBuffer {
+	const (
+		width  int32 = 128
+		height int32 = 128
+	)
+
+	stride := width * 4
+	size := stride * height
+
+	fd, err := createSHMFile(int64(size))
+	if err != nil {
+		log.Fatalf("Failed to create a SHM file: %v", err)
 	}
-	if height != 0 {
-		c.NextHeight = height
+
+	data, err := unix.Mmap(fd, 0, int(size), unix.PROT_READ|unix.PROT_WRITE, unix.MAP_SHARED)
+	if err != nil {
+		log.Fatalf("unix.Mmap: %v", err)
 	}
+
+	pool := c.WlShm.CreatePool(fd, size)
+	buffer := pool.CreateBuffer(0, width, height, stride, proto.WlShmFormatArgb8888)
+	pool.Destroy()
+
+	_ = unix.Close(fd)
+	copy(data, MagickImage)
+
+	return buffer
 }
 
 func run(ctx context.Context) error {
@@ -87,7 +100,6 @@ func run(ctx context.Context) error {
 	}()
 
 	client := &Client{}
-	client.NextWidth, client.NextHeight = 600, 400
 
 	display := proto.As[proto.WlDisplay](conn.Init(proto.Interfaces))
 
@@ -98,13 +110,11 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("roundtrip: %v", err)
 	}
 
-	if !client.Compositor.IsSet() || !client.XdgWmBase.IsSet() || !client.Viewporter.IsSet() ||
-		!client.SinglePixelBufferManager.IsSet() {
+	if !client.Compositor.IsSet() || !client.XdgWmBase.IsSet() || !client.WlShm.IsSet() {
 		return errors.New("no required globals")
 	}
 
 	client.Surface = client.Compositor.CreateSurface()
-	client.Viewport = client.Viewporter.GetViewport(client.Surface)
 
 	client.XdgSurface = client.XdgWmBase.GetXdgSurface(client.Surface)
 	client.XdgSurface.SetUserData(client)
@@ -112,16 +122,11 @@ func run(ctx context.Context) error {
 	client.XdgToplevel = client.XdgSurface.GetToplevel()
 	client.XdgToplevel.SetUserData(client)
 
-	client.XdgToplevel.SetTitle("Hello, world!")
 	client.Surface.Commit()
 
-	for {
+	for !client.Closed {
 		if err := conn.Dispatch(ctx); err != nil {
 			return fmt.Errorf("dispatch: %v", err)
-		}
-
-		if client.Closed {
-			break
 		}
 	}
 
