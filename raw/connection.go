@@ -75,6 +75,9 @@ func NewConnection(netConn net.Conn) (*Connection, error) {
 }
 
 func (c *Connection) Init(ifaces Interfaces) *Object {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	if len(c.clientObjects) > 0 {
 		panic("wlcl: tried to init an already initialized connection")
 	}
