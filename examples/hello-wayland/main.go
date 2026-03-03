@@ -1,5 +1,5 @@
 // Program hello-wayland is a reimplementation of
-// https://github.com/emersion/hello-wayland using wlcl.
+// https://gitlab.freedesktop.org/emersion/hello-wayland using wlcl.
 package main
 
 import (
