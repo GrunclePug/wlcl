@@ -119,6 +119,8 @@ func (c *Connection) Dispatch(ctx context.Context) error {
 	case <-ctx.Done():
 		//nolint:wrapcheck // It's fine
 		return ctx.Err()
+	case <-c.done:
+		return c.Err()
 	case fn := <-c.handleEventFuncs:
 		// defer in case a user handler panics
 		defer func() {
