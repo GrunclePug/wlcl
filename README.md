@@ -2,6 +2,8 @@
 
 A Wayland client implementation in Go.
 
+Discuss in [#eclairs on Libera.Chat](https://web.libera.chat/#eclairs).
+
 ## Installation
 
 ```sh
