@@ -1,5 +1,9 @@
-// Program wlclgen generates message marshalling and unmarshalling code from
-// Wayland protocol descriptions.
+// Program wlclgen generates code from Wayland protocol descriptions.
+//
+// The output includes Wayland object types with methods to send requests, an As
+// function to convert an untyped Wayland object into a typed one, and an
+// Interfaces function which returns a [hazelnut.eclair.cafe/wlcl/raw.Interface]
+// by its name.
 package main
 
 import (
