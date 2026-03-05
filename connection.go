@@ -35,7 +35,7 @@ type Connection raw.Connection
 
 // Interfaces is a function that gets an interface by name. A user is only
 // expected to pass it to [Connection.Init].
-type Interfaces = raw.Interfaces
+type Interfaces = func(name string) *raw.Interface
 
 // DebugLoggerFunc is a debug Wayland message logging function that is used when
 // the WAYLAND_DEBUG environment variable is set accordingly.
