@@ -108,7 +108,7 @@ func run(ctx context.Context) error {
 
 	client := &Client{}
 
-	display := proto.As[proto.WlDisplay](conn.Init(proto.Interfaces))
+	display := proto.CreateDisplay(conn)
 
 	client.Registry = display.GetRegistry()
 	client.Registry.SetUserData(client)

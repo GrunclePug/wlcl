@@ -37,6 +37,9 @@ func writeHeader(w *bytes.Buffer, pkgName string) {
 	writeLnf(w, ``)
 	writeLnf(w, `// As converts a [wlcl.Object] to a typed object.`)
 	writeLnf(w, `func As[T ~struct { _ raw.Marker[T]; raw *raw.Object }](o wlcl.Object) T { return T{ raw: o }}`)
+	writeLnf(w, ``)
+	writeLnf(w, `// CreateDisplay is equivalent to [As][[WlDisplay]](conn.Init([Interfaces]))`)
+	writeLnf(w, `func CreateDisplay(conn *wlcl.Connection) WlDisplay { return As[WlDisplay](conn.Init(Interfaces)) }`)
 }
 
 func writeRequests(w *bytes.Buffer, iface *Interface) {

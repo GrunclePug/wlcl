@@ -18,6 +18,9 @@ func As[T ~struct {
 	raw *raw.Object
 }](o wlcl.Object) T { return T{raw: o} }
 
+// CreateDisplay is equivalent to [As][[WlDisplay]](conn.Init([Interfaces]))
+func CreateDisplay(conn *wlcl.Connection) WlDisplay { return As[WlDisplay](conn.Init(Interfaces)) }
+
 // wayland.xml
 
 // Copyright © 2008-2011 Kristian Høgsberg

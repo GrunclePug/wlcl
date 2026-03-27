@@ -29,7 +29,7 @@ func run(ctx context.Context) (err error) {
 		}
 	}()
 
-	display := proto.As[proto.WlDisplay](conn.Init(proto.Interfaces))
+	display := proto.CreateDisplay(conn)
 
 	registry := display.GetRegistry()
 	registry.SetUserData(&registryData{})
