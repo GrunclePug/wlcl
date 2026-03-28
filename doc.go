@@ -12,7 +12,7 @@
 //	func main() {
 //		conn, err := wlcl.Connect(ctx, "")
 //		// ...
-//		display := proto.As[proto.WlDisplay](conn.Init(proto.Interfaces))
+//		display := proto.CreateDisplay(conn)
 //		registry := display.GetRegistry()
 //		// ...
 //	}
