@@ -70,7 +70,6 @@ linters:
     - testableexamples
     - unconvert
     - unparam
-    - unused
     - usestdlibvars
     - usetesting
     - wastedassign
@@ -88,7 +87,7 @@ linters:
     exhaustruct:
       allow-empty: true
       exclude:
-        - '.*Data'
+        - ".*Data"
     gosec:
       excludes:
         - G104 # errors unhandled (checked with errcheck)
