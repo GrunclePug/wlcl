@@ -263,7 +263,7 @@ func (c *Connection) run() {
 		}
 
 		for endBytes-startBytes >= 8 {
-			bytes, fds := bytes[startBytes:], fds[startFDs:]
+			bytes, fds := bytes[startBytes:endBytes], fds[startFDs:endFDs]
 
 			opAndSize := int(binary.NativeEndian.Uint32(bytes[4:8]))
 			op, size := uint16(opAndSize&0xffff), opAndSize>>16
