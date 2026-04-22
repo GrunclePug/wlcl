@@ -153,6 +153,7 @@ func (c *Connection) Err() error {
 
 //nolint:revive // Documented in wlcl
 func (c *Connection) Close() error {
+	c.writeBuf.clear()
 	return c.setError(ErrClosed)
 }
 
@@ -230,8 +231,6 @@ func (c *Connection) run() {
 
 	defer func() {
 		closeFDs(fds[startFDs:endFDs])
-		c.writeBuf.clear()
-
 		_ = c.unix.Close()
 	}()
 
