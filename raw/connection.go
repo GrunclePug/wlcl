@@ -174,15 +174,17 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 		panic("wlcl: tried to send a request with a destroyed object")
 	}
 
+	c.mu.Lock()
+
 	iface := o.iface
 	c.debugLogf("%s#%d.%s(", iface.Name, o.id, iface.Requests[op])
 
-	c.mu.Lock()
 	args, fds := fn()
-	c.mu.Unlock()
 
 	c.debugLogf(")")
 	c.debugFlush()
+
+	c.mu.Unlock()
 
 	size := len(args) + 8
 
