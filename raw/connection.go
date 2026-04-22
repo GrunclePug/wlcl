@@ -281,11 +281,16 @@ func (c *Connection) run() {
 				return
 			}
 
-			select {
-			case c.handleEventFuncs <- handleEventFn:
-				<-c.handleEventSemaphore
-			case <-c.done:
-				return
+			if handleEventFn != nil {
+				select {
+				case c.handleEventFuncs <- handleEventFn:
+					<-c.handleEventSemaphore
+				case <-c.done:
+					return
+				}
+			} else {
+				// No user data; just close the consumed file descriptors
+				closeFDs(fds[:nFDs])
 			}
 
 			startBytes += size
