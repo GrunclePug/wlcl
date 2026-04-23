@@ -171,7 +171,8 @@ func (c *Connection) SetDebugLoggerFunc(fn DebugLoggerFunc) {
 	}
 }
 
-//nolint:revive // Documented in wlcl
+// SendRequest sends a request with marshalled arguments and file descriptors
+// returned by fn.
 func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, fds []int)) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
