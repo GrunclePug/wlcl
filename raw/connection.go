@@ -10,6 +10,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"golang.org/x/sys/unix"
 )
@@ -52,6 +53,8 @@ type Connection struct {
 
 	err   error
 	errMu sync.RWMutex
+
+	userClosed atomic.Bool
 }
 
 // NewConnection creates a new Wayland connection.
@@ -69,16 +72,17 @@ func NewConnection(netConn net.Conn) (*Connection, error) {
 		handleEventFuncs: make(chan HandleEventFunc),
 		dispatchMu:       sync.RWMutex{},
 		done:             make(chan struct{}),
-		writeBuf:         writeBuf{},
 		mu:               sync.Mutex{},
 		clientObjects:    nil,
 		serverObjects:    nil,
-		err:              nil,
-		errMu:            sync.RWMutex{},
+		writeBuf:         writeBuf{},
 		debugLoggerFn:    defaultDebugLoggerFn,
 		debug:            debug == "1" || debug == "client",
 		debugSb:          strings.Builder{},
 		debugCont:        false,
+		err:              nil,
+		errMu:            sync.RWMutex{},
+		userClosed:       atomic.Bool{},
 	}
 
 	go c.run()
@@ -164,11 +168,13 @@ func (c *Connection) Err() error {
 //nolint:revive // Documented in wlcl
 func (c *Connection) Close() error {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-
 	c.writeBuf.clear()
+	c.mu.Unlock()
 
-	return c.setError(ErrClosed)
+	if c.userClosed.CompareAndSwap(false, true) {
+		return c.closeWithError(ErrClosed)
+	}
+	return ErrClosed
 }
 
 //nolint:revive // Documented in wlcl
@@ -229,7 +235,7 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 	for i, fd = range fds {
 		fd, err := unix.FcntlInt(uintptr(fd), unix.F_DUPFD_CLOEXEC, 0)
 		if err != nil {
-			c.setError(fmt.Errorf("dup: %v", err))
+			c.closeWithError(fmt.Errorf("dup: %v", err))
 			return
 		}
 
@@ -257,7 +263,7 @@ func (c *Connection) run() {
 	for {
 		nBytes, nControl, _, _, err := c.unix.ReadMsgUnix(bytes[endBytes:][:nMaxBytes], control[:])
 		if err != nil {
-			c.setError(fmt.Errorf("net.UnixConn.ReadMsgUnix: %w", err))
+			c.closeWithError(fmt.Errorf("net.UnixConn.ReadMsgUnix: %w", err))
 			return
 		}
 		endBytes += nBytes
@@ -265,14 +271,14 @@ func (c *Connection) run() {
 		if nControl > 0 {
 			ctrl, err := unix.ParseSocketControlMessage(control[:nControl])
 			if err != nil {
-				c.setError(fmt.Errorf("unix.ParseSocketControlMessage: %w", err))
+				c.closeWithError(fmt.Errorf("unix.ParseSocketControlMessage: %w", err))
 				return
 			}
 
 			for _, msg := range ctrl {
 				rights, err := unix.ParseUnixRights(&msg)
 				if err != nil {
-					c.setError(fmt.Errorf("unix.ParseUnixRights: %w", err))
+					c.closeWithError(fmt.Errorf("unix.ParseUnixRights: %w", err))
 					return
 				}
 
@@ -297,7 +303,7 @@ func (c *Connection) run() {
 
 			handleEventFn, nFDs, err := c.processEvent(id, op, bytes[:size], fds)
 			if err != nil {
-				c.setError(err)
+				c.closeWithError(err)
 				return
 			}
 
@@ -373,7 +379,7 @@ func (c *Connection) flushWriteBufLocked() bool {
 
 	if err != nil {
 		if !errors.Is(err, unix.EPIPE) {
-			c.setError(fmt.Errorf("net.UnixConn.WriteMsgUnix: %w", err))
+			c.closeWithError(fmt.Errorf("net.UnixConn.WriteMsgUnix: %w", err))
 		}
 
 		return false
@@ -382,22 +388,23 @@ func (c *Connection) flushWriteBufLocked() bool {
 	return true
 }
 
-// setError sets the connection error. If there's an error already, no change is
-// made and that error is returned; otherwise, the connection error is set to
-// err and nil is returned.
-func (c *Connection) setError(err error) error {
+// closeWithError closes the connection and sets its error. If the connection
+// is already closed, nil is returned.
+func (c *Connection) closeWithError(err error) error {
 	c.errMu.Lock()
 	defer c.errMu.Unlock()
 
-	if c.err == nil {
-		close(c.done)
-		_ = c.unix.Close()
-		c.err, err = err, nil
-	} else {
-		err = c.err
+	if c.err != nil {
+		return nil
 	}
 
-	return err
+	c.err = err
+	close(c.done)
+
+	if err := c.unix.Close(); err != nil {
+		return fmt.Errorf("net.UnixConn.Close: %w", err)
+	}
+	return nil
 }
 
 func defaultDebugLoggerFn(msg string) {

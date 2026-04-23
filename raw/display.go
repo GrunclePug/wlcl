@@ -10,7 +10,7 @@ type display struct {
 }
 
 func (d display) HandleWlDisplayError(ctx context.Context, object *Object, code uint32, message string) {
-	d.conn.setError(fmt.Errorf("%s", message))
+	d.conn.closeWithError(fmt.Errorf("%s", message))
 }
 
 //nolint:revive // This is to implement a generated interface

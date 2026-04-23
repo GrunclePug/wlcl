@@ -131,7 +131,7 @@ func (c *Connection) Err() error {
 	return (*raw.Connection)(c).Err()
 }
 
-// Close closes the connection.
+// Close closes the connection and returns the first connection error, if any.
 func (c *Connection) Close() error {
 	return (*raw.Connection)(c).Close()
 }

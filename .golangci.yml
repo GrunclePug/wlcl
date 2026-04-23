@@ -81,7 +81,7 @@ linters:
     errcheck:
       check-type-assertions: true
       exclude-functions:
-        - (*hazelnut.eclair.cafe/wlcl/raw.Connection).setError
+        - (*hazelnut.eclair.cafe/wlcl/raw.Connection).closeWithError
     errorlint:
       errorf: false
     exhaustruct:
