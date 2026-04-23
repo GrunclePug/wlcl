@@ -118,6 +118,14 @@ func (c *Connection) Flush() error {
 	return (*raw.Connection)(c).Flush()
 }
 
+// DoSync calls fn and guarantees that no event will be dispatched during its
+// execution. This is useful, for example, when you want to create an object
+// while another goroutine is dispatching events and not process the initial
+// event burst immediately.
+func (c *Connection) DoSync(fn func()) {
+	(*raw.Connection)(c).DoSync(fn)
+}
+
 // Err returns the first connection error, if any.
 func (c *Connection) Err() error {
 	return (*raw.Connection)(c).Err()

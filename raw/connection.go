@@ -33,6 +33,7 @@ type Connection struct {
 	ifaces Interfaces
 
 	handleEventFuncs chan HandleEventFunc
+	dispatchMu       sync.RWMutex
 
 	done chan struct{}
 
@@ -66,6 +67,7 @@ func NewConnection(netConn net.Conn) (*Connection, error) {
 		unix:             unix,
 		ifaces:           nil,
 		handleEventFuncs: make(chan HandleEventFunc),
+		dispatchMu:       sync.RWMutex{},
 		done:             make(chan struct{}),
 		writeBuf:         writeBuf{},
 		mu:               sync.Mutex{},
@@ -120,6 +122,9 @@ func (c *Connection) Dispatch(ctx context.Context) error {
 	case <-c.done:
 		return c.Err()
 	case fn := <-c.handleEventFuncs:
+		c.dispatchMu.RLock()
+		defer c.dispatchMu.RUnlock()
+
 		fn(ctx)
 		return c.Err()
 	}
@@ -139,6 +144,13 @@ func (c *Connection) Flush() error {
 	}
 
 	return nil
+}
+
+//nolint:revive // Documented in wlcl
+func (c *Connection) DoSync(fn func()) {
+	c.dispatchMu.Lock()
+	defer c.dispatchMu.Unlock()
+	fn()
 }
 
 //nolint:revive // Documented in wlcl
