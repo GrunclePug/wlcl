@@ -9,12 +9,14 @@ const serverIDStart = 0xff000000
 
 // Object is a Wayland object.
 type Object struct {
-	conn      *Connection
-	id        uint32
-	iface     *Interface
-	version   uint32
-	user      any
-	userMu    sync.RWMutex
+	conn    *Connection
+	id      uint32
+	iface   *Interface
+	version uint32
+
+	user   any
+	userMu sync.RWMutex
+
 	destroyed bool
 }
 
@@ -52,8 +54,12 @@ func (o *Object) SetUserData(v any) {
 	o.user = v
 }
 
-// Destroy marks the object as destroyed.
+// Destroy marks the object as destroyed. This must never be called manually.
 func (o *Object) Destroy() {
+	if mu := &o.conn.mu; mu.TryLock() {
+		mu.Unlock()
+		panic("wlcl: Object.Destroy has been called manually")
+	}
 	o.destroyed = true
 }
 

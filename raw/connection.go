@@ -32,18 +32,17 @@ type Connection struct {
 	unix   *net.UnixConn
 	ifaces Interfaces
 
-	handleEventFuncs     chan HandleEventFunc
-	handleEventSemaphore chan struct{}
+	handleEventFuncs chan HandleEventFunc
 
 	done chan struct{}
 
-	writeBuf writeBuf
-
-	// Protects objects and debug data
+	// Protects objects, writeBuf, and debug data
 	mu sync.Mutex
 
 	clientObjects []*Object
 	serverObjects []*Object
+
+	writeBuf writeBuf
 
 	debugLoggerFn DebugLoggerFunc
 	debug         bool
@@ -64,21 +63,20 @@ func NewConnection(netConn net.Conn) (*Connection, error) {
 	debug := os.Getenv(waylandDebugEnv)
 
 	c := &Connection{
-		unix:                 unix,
-		ifaces:               nil,
-		handleEventFuncs:     make(chan HandleEventFunc),
-		handleEventSemaphore: make(chan struct{}),
-		done:                 make(chan struct{}),
-		writeBuf:             writeBuf{},
-		mu:                   sync.Mutex{},
-		clientObjects:        nil,
-		serverObjects:        nil,
-		err:                  nil,
-		errMu:                sync.RWMutex{},
-		debugLoggerFn:        defaultDebugLoggerFn,
-		debug:                debug == "1" || debug == "client",
-		debugSb:              strings.Builder{},
-		debugCont:            false,
+		unix:             unix,
+		ifaces:           nil,
+		handleEventFuncs: make(chan HandleEventFunc),
+		done:             make(chan struct{}),
+		writeBuf:         writeBuf{},
+		mu:               sync.Mutex{},
+		clientObjects:    nil,
+		serverObjects:    nil,
+		err:              nil,
+		errMu:            sync.RWMutex{},
+		debugLoggerFn:    defaultDebugLoggerFn,
+		debug:            debug == "1" || debug == "client",
+		debugSb:          strings.Builder{},
+		debugCont:        false,
 	}
 
 	go c.run()
@@ -112,7 +110,7 @@ func (c *Connection) Init(ifaces Interfaces) *Object {
 //nolint:revive // Documented in wlcl
 func (c *Connection) Dispatch(ctx context.Context) error {
 	if err := c.Flush(); err != nil {
-		return nil
+		return err
 	}
 
 	select {
@@ -122,11 +120,6 @@ func (c *Connection) Dispatch(ctx context.Context) error {
 	case <-c.done:
 		return c.Err()
 	case fn := <-c.handleEventFuncs:
-		// defer in case a user handler panics
-		defer func() {
-			c.handleEventSemaphore <- struct{}{}
-		}()
-
 		fn(ctx)
 		return c.Err()
 	}
@@ -136,7 +129,12 @@ func (c *Connection) Dispatch(ctx context.Context) error {
 func (c *Connection) Flush() error {
 	if err := c.Err(); err != nil {
 		return err
-	} else if !c.flushWriteBuf() {
+	}
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if !c.flushWriteBufLocked() {
 		return c.Err()
 	}
 
@@ -153,7 +151,11 @@ func (c *Connection) Err() error {
 
 //nolint:revive // Documented in wlcl
 func (c *Connection) Close() error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	c.writeBuf.clear()
+
 	return c.setError(ErrClosed)
 }
 
@@ -171,11 +173,12 @@ func (c *Connection) SetDebugLoggerFunc(fn DebugLoggerFunc) {
 
 //nolint:revive // Documented in wlcl
 func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, fds []int)) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	if o.destroyed {
 		panic("wlcl: tried to send a request with a destroyed object")
 	}
-
-	c.mu.Lock()
 
 	iface := o.iface
 	c.debugLogf("%s#%d.%s(", iface.Name, o.id, iface.Requests[op])
@@ -185,17 +188,16 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 	c.debugLogf(")")
 	c.debugFlush()
 
-	c.mu.Unlock()
-
 	size := len(args) + 8
 
 	b := &c.writeBuf
 
 	if size > len(b.bytes) || len(fds) > len(b.fds) {
+		// Not an error to make debugging easier
 		panic(fmt.Sprintf("wlcl: tried to send a too big request (%d/%d bytes, %d/%d fds)",
 			size, len(b.bytes), len(fds), len(b.fds)))
 	} else if size+b.nBytes > len(b.bytes) || len(fds)+b.nFDs > len(b.fds) {
-		if !c.flushWriteBuf() {
+		if !c.flushWriteBufLocked() {
 			return
 		}
 	}
@@ -205,7 +207,13 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 	binary.NativeEndian.PutUint32(bufBytes[4:8], uint32((len(args)+8)<<16)|uint32(op))
 	b.nBytes += 8 + copy(bufBytes[8:], args)
 
-	for _, fd := range fds {
+	var i, fd int
+	defer func() {
+		// Don't leak In case fnctl fails
+		closeFDs(fds[i:])
+	}()
+
+	for i, fd = range fds {
 		fd, err := unix.FcntlInt(uintptr(fd), unix.F_DUPFD_CLOEXEC, 0)
 		if err != nil {
 			c.setError(fmt.Errorf("dup: %v", err))
@@ -231,7 +239,6 @@ func (c *Connection) run() {
 
 	defer func() {
 		closeFDs(fds[startFDs:endFDs])
-		_ = c.unix.Close()
 	}()
 
 	for {
@@ -284,7 +291,6 @@ func (c *Connection) run() {
 			if handleEventFn != nil {
 				select {
 				case c.handleEventFuncs <- handleEventFn:
-					<-c.handleEventSemaphore
 				case <-c.done:
 					return
 				}
@@ -295,11 +301,6 @@ func (c *Connection) run() {
 
 			startBytes += size
 			startFDs += nFDs
-
-			// Handling an event could've set an error, check for it here
-			if err := c.Err(); err != nil {
-				return
-			}
 		}
 
 		// Move the sliding windows
@@ -346,7 +347,9 @@ func (c *Connection) processEvent(id uint32, op uint16, data []byte, fds []int) 
 	return fn, nFDs, nil
 }
 
-func (c *Connection) flushWriteBuf() bool {
+// flushWriteBufLocked flushes the write buffer. [Connection.mu] must be locked before
+// calling this function!
+func (c *Connection) flushWriteBufLocked() bool {
 	b := &c.writeBuf
 	if b.nBytes == 0 {
 		return true
@@ -375,6 +378,7 @@ func (c *Connection) setError(err error) error {
 
 	if c.err == nil {
 		close(c.done)
+		_ = c.unix.Close()
 		c.err, err = err, nil
 	} else {
 		err = c.err
