@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"math"
 )
 
 var (
@@ -43,7 +42,7 @@ func (c *Connection) UnmarshalFixed(args []byte) (float32, []byte, error) {
 		return 0, nil, errTooShort
 	}
 
-	v := math.Float32frombits(binary.NativeEndian.Uint32(args))
+	v := float32(float64(binary.NativeEndian.Uint32(args)) / 256)
 	c.debugLogArgf("%f", v)
 
 	return v, args[4:], nil

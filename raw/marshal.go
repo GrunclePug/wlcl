@@ -23,7 +23,7 @@ func (c *Connection) MarshalUint(args []byte, v uint32) []byte {
 // MarshalFixed marshals a fixed argument.
 func (c *Connection) MarshalFixed(args []byte, v float32) []byte {
 	c.debugLogArgf("%f", v)
-	return binary.NativeEndian.AppendUint32(args, math.Float32bits(v))
+	return binary.NativeEndian.AppendUint32(args, uint32(math.Round(float64(v)*256)))
 }
 
 // MarshalArray marshals an array argument.
