@@ -353,8 +353,10 @@ func writeProtocol(w *bytes.Buffer, p *Protocol) {
 		writeLnf(w, ``)
 
 		writeLnf(w, `// UserData returns the object's user data.`)
-		writeLnf(w, `func (o %s) UserData() %sData { return o.raw.UserData().(%sData) }`,
-			iface.ident, iface.ident, iface.ident)
+		writeLnf(w, `func (o %s) UserData() %sData {`, iface.ident, iface.ident)
+		writeLnf(w, `if data := o.raw.UserData(); data != nil { return data.(%sData) }`, iface.ident)
+		writeLnf(w, `return nil`)
+		writeLnf(w, `}`)
 		writeLnf(w, ``)
 
 		writeLnf(w, `// SetUserData sets the object's user data.`)
