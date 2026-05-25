@@ -65,12 +65,7 @@ func (o WlDisplay) IsSet() bool { return o.raw != nil }
 func (o WlDisplay) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlDisplay) UserData() WlDisplayData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlDisplayData)
-	}
-	return nil
-}
+func (o WlDisplay) UserData() WlDisplayData { data, _ := o.raw.UserData().(WlDisplayData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlDisplay) SetUserData(v WlDisplayData) { o.raw.SetUserData(v) }
@@ -256,10 +251,8 @@ func (o WlRegistry) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlRegistry) UserData() WlRegistryData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlRegistryData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlRegistryData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -397,10 +390,8 @@ func (o WlCallback) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlCallback) UserData() WlCallbackData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlCallbackData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlCallbackData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -475,10 +466,8 @@ func (o WlCompositor) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlCompositor) UserData() WlCompositorData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlCompositorData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlCompositorData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -552,12 +541,7 @@ func (o WlShmPool) IsSet() bool { return o.raw != nil }
 func (o WlShmPool) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlShmPool) UserData() WlShmPoolData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlShmPoolData)
-	}
-	return nil
-}
+func (o WlShmPool) UserData() WlShmPoolData { data, _ := o.raw.UserData().(WlShmPoolData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlShmPool) SetUserData(v WlShmPoolData) { o.raw.SetUserData(v) }
@@ -669,12 +653,7 @@ func (o WlShm) IsSet() bool { return o.raw != nil }
 func (o WlShm) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlShm) UserData() WlShmData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlShmData)
-	}
-	return nil
-}
+func (o WlShm) UserData() WlShmData { data, _ := o.raw.UserData().(WlShmData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlShm) SetUserData(v WlShmData) { o.raw.SetUserData(v) }
@@ -956,12 +935,7 @@ func (o WlBuffer) IsSet() bool { return o.raw != nil }
 func (o WlBuffer) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlBuffer) UserData() WlBufferData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlBufferData)
-	}
-	return nil
-}
+func (o WlBuffer) UserData() WlBufferData { data, _ := o.raw.UserData().(WlBufferData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlBuffer) SetUserData(v WlBufferData) { o.raw.SetUserData(v) }
@@ -1056,10 +1030,8 @@ func (o WlDataOffer) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlDataOffer) UserData() WlDataOfferData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlDataOfferData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlDataOfferData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -1358,10 +1330,8 @@ func (o WlDataSource) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlDataSource) UserData() WlDataSourceData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlDataSourceData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlDataSourceData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -1670,10 +1640,8 @@ func (o WlDataDevice) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlDataDevice) UserData() WlDataDeviceData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlDataDeviceData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlDataDeviceData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -2015,10 +1983,8 @@ func (o WlDataDeviceManager) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlDataDeviceManager) UserData() WlDataDeviceManagerData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlDataDeviceManagerData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlDataDeviceManagerData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -2125,12 +2091,7 @@ func (o WlShell) IsSet() bool { return o.raw != nil }
 func (o WlShell) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlShell) UserData() WlShellData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlShellData)
-	}
-	return nil
-}
+func (o WlShell) UserData() WlShellData { data, _ := o.raw.UserData().(WlShellData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlShell) SetUserData(v WlShellData) { o.raw.SetUserData(v) }
@@ -2205,10 +2166,8 @@ func (o WlShellSurface) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlShellSurface) UserData() WlShellSurfaceData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlShellSurfaceData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlShellSurfaceData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -2643,12 +2602,7 @@ func (o WlSurface) IsSet() bool { return o.raw != nil }
 func (o WlSurface) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlSurface) UserData() WlSurfaceData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlSurfaceData)
-	}
-	return nil
-}
+func (o WlSurface) UserData() WlSurfaceData { data, _ := o.raw.UserData().(WlSurfaceData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlSurface) SetUserData(v WlSurfaceData) { o.raw.SetUserData(v) }
@@ -3270,12 +3224,7 @@ func (o WlSeat) IsSet() bool { return o.raw != nil }
 func (o WlSeat) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlSeat) UserData() WlSeatData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlSeatData)
-	}
-	return nil
-}
+func (o WlSeat) UserData() WlSeatData { data, _ := o.raw.UserData().(WlSeatData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlSeat) SetUserData(v WlSeatData) { o.raw.SetUserData(v) }
@@ -3498,12 +3447,7 @@ func (o WlPointer) IsSet() bool { return o.raw != nil }
 func (o WlPointer) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlPointer) UserData() WlPointerData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlPointerData)
-	}
-	return nil
-}
+func (o WlPointer) UserData() WlPointerData { data, _ := o.raw.UserData().(WlPointerData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlPointer) SetUserData(v WlPointerData) { o.raw.SetUserData(v) }
@@ -4212,10 +4156,8 @@ func (o WlKeyboard) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlKeyboard) UserData() WlKeyboardData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlKeyboardData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlKeyboardData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -4586,12 +4528,7 @@ func (o WlTouch) IsSet() bool { return o.raw != nil }
 func (o WlTouch) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlTouch) UserData() WlTouchData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlTouchData)
-	}
-	return nil
-}
+func (o WlTouch) UserData() WlTouchData { data, _ := o.raw.UserData().(WlTouchData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlTouch) SetUserData(v WlTouchData) { o.raw.SetUserData(v) }
@@ -4943,12 +4880,7 @@ func (o WlOutput) IsSet() bool { return o.raw != nil }
 func (o WlOutput) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlOutput) UserData() WlOutputData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlOutputData)
-	}
-	return nil
-}
+func (o WlOutput) UserData() WlOutputData { data, _ := o.raw.UserData().(WlOutputData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlOutput) SetUserData(v WlOutputData) { o.raw.SetUserData(v) }
@@ -5353,12 +5285,7 @@ func (o WlRegion) IsSet() bool { return o.raw != nil }
 func (o WlRegion) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlRegion) UserData() WlRegionData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlRegionData)
-	}
-	return nil
-}
+func (o WlRegion) UserData() WlRegionData { data, _ := o.raw.UserData().(WlRegionData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlRegion) SetUserData(v WlRegionData) { o.raw.SetUserData(v) }
@@ -5458,10 +5385,8 @@ func (o WlSubcompositor) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlSubcompositor) UserData() WlSubcompositorData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlSubcompositorData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlSubcompositorData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -5601,10 +5526,8 @@ func (o WlSubsurface) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o WlSubsurface) UserData() WlSubsurfaceData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlSubsurfaceData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(WlSubsurfaceData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -5747,12 +5670,7 @@ func (o WlFixes) IsSet() bool { return o.raw != nil }
 func (o WlFixes) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o WlFixes) UserData() WlFixesData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(WlFixesData)
-	}
-	return nil
-}
+func (o WlFixes) UserData() WlFixesData { data, _ := o.raw.UserData().(WlFixesData); return data }
 
 // SetUserData sets the object's user data.
 func (o WlFixes) SetUserData(v WlFixesData) { o.raw.SetUserData(v) }
@@ -5855,12 +5773,7 @@ func (o XdgWmBase) IsSet() bool { return o.raw != nil }
 func (o XdgWmBase) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o XdgWmBase) UserData() XdgWmBaseData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(XdgWmBaseData)
-	}
-	return nil
-}
+func (o XdgWmBase) UserData() XdgWmBaseData { data, _ := o.raw.UserData().(XdgWmBaseData); return data }
 
 // SetUserData sets the object's user data.
 func (o XdgWmBase) SetUserData(v XdgWmBaseData) { o.raw.SetUserData(v) }
@@ -6036,10 +5949,8 @@ func (o XdgPositioner) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o XdgPositioner) UserData() XdgPositionerData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(XdgPositionerData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(XdgPositionerData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -6400,10 +6311,8 @@ func (o XdgSurface) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o XdgSurface) UserData() XdgSurfaceData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(XdgSurfaceData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(XdgSurfaceData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -6662,10 +6571,8 @@ func (o XdgToplevel) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
 func (o XdgToplevel) UserData() XdgToplevelData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(XdgToplevelData)
-	}
-	return nil
+	data, _ := o.raw.UserData().(XdgToplevelData)
+	return data
 }
 
 // SetUserData sets the object's user data.
@@ -7415,12 +7322,7 @@ func (o XdgPopup) IsSet() bool { return o.raw != nil }
 func (o XdgPopup) Version() uint32 { return o.raw.Version() }
 
 // UserData returns the object's user data.
-func (o XdgPopup) UserData() XdgPopupData {
-	if data := o.raw.UserData(); data != nil {
-		return data.(XdgPopupData)
-	}
-	return nil
-}
+func (o XdgPopup) UserData() XdgPopupData { data, _ := o.raw.UserData().(XdgPopupData); return data }
 
 // SetUserData sets the object's user data.
 func (o XdgPopup) SetUserData(v XdgPopupData) { o.raw.SetUserData(v) }
