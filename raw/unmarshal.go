@@ -42,7 +42,7 @@ func (c *Connection) UnmarshalFixed(args []byte) (float32, []byte, error) {
 		return 0, nil, errTooShort
 	}
 
-	v := float32(float64(binary.NativeEndian.Uint32(args)) / 256)
+	v := float32(float64(int32(binary.NativeEndian.Uint32(args))) / 256)
 	c.debugLogArgf("%f", v)
 
 	return v, args[4:], nil
