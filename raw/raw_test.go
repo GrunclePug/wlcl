@@ -65,6 +65,14 @@ func TestMarshalFixedClamps(t *testing.T) {
 // object, and the other end.
 func pair(t *testing.T) (*Connection, *Object, *net.UnixConn) {
 	t.Helper()
+	return pairWith(t, func(*Object, uint16, []byte, []int) (HandleEventFunc, error) {
+		return nil, nil
+	})
+}
+
+// pairWith is pair with unmarshal as the display's event unmarshaller.
+func pairWith(t *testing.T, unmarshal UnmarshalEventFunc) (*Connection, *Object, *net.UnixConn) {
+	t.Helper()
 	sp, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -84,13 +92,11 @@ func pair(t *testing.T) (*Connection, *Object, *net.UnixConn) {
 		t.Fatal(err)
 	}
 	iface := &Interface{
-		Name:      "wl_display",
-		Requests:  []string{"req"},
-		Events:    []string{"ev"},
-		EventsFDs: []int{0},
-		UnmarshalEvent: func(*Object, uint16, []byte, []int) (HandleEventFunc, error) {
-			return nil, nil
-		},
+		Name:           "wl_display",
+		Requests:       []string{"req"},
+		Events:         []string{"ev"},
+		EventsFDs:      []int{0},
+		UnmarshalEvent: unmarshal,
 	}
 	dpy := c.Init(func(name string) *Interface {
 		if name == iface.Name {
@@ -103,6 +109,148 @@ func pair(t *testing.T) (*Connection, *Object, *net.UnixConn) {
 		conns[1].Close()
 	})
 	return c, dpy, conns[1]
+}
+
+// pipeFDs returns n pipe write ends as raw fds for a request, and their read
+// ends.
+func pipeFDs(t *testing.T, n int) ([]int, []*os.File) {
+	t.Helper()
+	var fds []int
+	var readers []*os.File
+	for range n {
+		r, w, err := os.Pipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { r.Close() })
+		fd, err := unix.Dup(int(w.Fd()))
+		w.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		fds = append(fds, fd)
+		readers = append(readers, r)
+	}
+	return fds, readers
+}
+
+// expectClosed checks that every write end of the pipes is closed: a read
+// gives EOF rather than blocking.
+func expectClosed(t *testing.T, readers []*os.File) {
+	t.Helper()
+	var buf [1]byte
+	for i, r := range readers {
+		r.SetReadDeadline(time.Now().Add(time.Second))
+		if _, err := r.Read(buf[:]); err == nil || errors.Is(err, os.ErrDeadlineExceeded) {
+			t.Errorf("pipe %d: read error %v, want EOF (write end leaked)", i, err)
+		}
+	}
+}
+
+// TestSendRequestFailureClosesFDs checks the error paths: a request that is
+// too big, an fd that can't be duplicated, and a flush that fails.
+func TestSendRequestFailureClosesFDs(t *testing.T) {
+	t.Run("too big", func(t *testing.T) {
+		c, dpy, _ := pair(t)
+		fds, readers := pipeFDs(t, 2)
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Error("no panic for a request over the buffer size")
+				}
+			}()
+			c.SendRequest(dpy, 0, func() ([]byte, []int) {
+				return make([]byte, nMaxBytes), fds
+			})
+		}()
+		expectClosed(t, readers)
+	})
+
+	t.Run("dup fails", func(t *testing.T) {
+		c, dpy, _ := pair(t)
+		fds, readers := pipeFDs(t, 1)
+		// The first fd is duplicated into the write buffer; the second is not
+		// open, so its dup fails and the connection closes.
+		c.SendRequest(dpy, 0, func() ([]byte, []int) {
+			return make([]byte, 4), append(fds, 1<<20)
+		})
+		if c.Err() == nil {
+			t.Fatal("connection still open after a failed dup")
+		}
+		expectClosed(t, readers)
+	})
+
+	t.Run("flush fails", func(t *testing.T) {
+		c, dpy, peer := pair(t)
+		first, readers := pipeFDs(t, 1)
+		c.SendRequest(dpy, 0, func() ([]byte, []int) { return make([]byte, 4), first })
+		peer.Close()
+		select {
+		case <-c.done:
+		case <-time.After(2 * time.Second):
+			t.Fatal("connection still open after the peer closed")
+		}
+		// This one doesn't fit behind the first, so it flushes, which fails.
+		second, more := pipeFDs(t, 1)
+		c.SendRequest(dpy, 0, func() ([]byte, []int) { return make([]byte, nMaxBytes-16), second })
+		expectClosed(t, append(readers, more...))
+	})
+
+	t.Run("same fd twice", func(t *testing.T) {
+		c, dpy, peer := pair(t)
+		fds, readers := pipeFDs(t, 1)
+		// A repeated fd goes out once per argument and is closed once.
+		c.SendRequest(dpy, 0, func() ([]byte, []int) { return make([]byte, 4), []int{fds[0], fds[0]} })
+		if err := c.Flush(); err != nil {
+			t.Fatal(err)
+		}
+		buf := make([]byte, 64)
+		oob := make([]byte, unix.CmsgSpace(8))
+		if _, oobn, _, _, err := peer.ReadMsgUnix(buf, oob); err != nil {
+			t.Fatal(err)
+		} else if msgs, err := unix.ParseSocketControlMessage(oob[:oobn]); err == nil && len(msgs) == 1 {
+			if got, err := unix.ParseUnixRights(&msgs[0]); err == nil {
+				if len(got) != 2 {
+					t.Errorf("peer got %d fds, want 2", len(got))
+				}
+				for _, fd := range got {
+					unix.Close(fd)
+				}
+			}
+		}
+		expectClosed(t, readers)
+	})
+}
+
+// TestRunLargeEvent checks that an event bigger than one read, up to the
+// largest size the header can hold, arrives whole when it comes in pieces.
+func TestRunLargeEvent(t *testing.T) {
+	for _, size := range []int{nMaxBytes + 8, 3*nMaxBytes + 100, nMaxMessage - 3} {
+		got := make(chan int, 1)
+		_, _, peer := pairWith(t, func(_ *Object, _ uint16, args []byte, _ []int) (HandleEventFunc, error) {
+			got <- len(args)
+			return nil, nil
+		})
+		msg := make([]byte, size)
+		binary.NativeEndian.PutUint32(msg[0:4], 1)
+		binary.NativeEndian.PutUint32(msg[4:8], uint32(size)<<16)
+		for chunk := msg; len(chunk) > 0; {
+			n := min(len(chunk), 1000)
+			if _, err := peer.Write(chunk[:n]); err != nil {
+				t.Fatal(err)
+			}
+			chunk = chunk[n:]
+			time.Sleep(time.Millisecond)
+		}
+		select {
+		case n := <-got:
+			if n != size-8 {
+				t.Errorf("size %d: event has %d bytes of arguments, want %d", size, n, size-8)
+			}
+		case <-time.After(2 * time.Second):
+			t.Errorf("size %d: event never arrived", size)
+		}
+	}
 }
 
 // TestSendRequestClosesFDs checks that every fd handed to SendRequest is
@@ -169,10 +317,10 @@ func TestSendRequestClosesFDs(t *testing.T) {
 }
 
 // TestRunRejectsBadSize checks that a message whose header claims a size
-// below the 8-byte header, or beyond the read window, closes the connection
-// instead of panicking or spinning.
+// below the 8-byte header closes the connection instead of panicking or
+// spinning.
 func TestRunRejectsBadSize(t *testing.T) {
-	for _, size := range []uint32{0, 4, 7, nMaxBytes + 4} {
+	for _, size := range []uint32{0, 4, 7} {
 		c, _, peer := pair(t)
 		msg := make([]byte, 8)
 		binary.NativeEndian.PutUint32(msg[0:4], 1)

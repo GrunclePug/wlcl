@@ -18,6 +18,10 @@ import (
 const (
 	nMaxBytes = 4096
 	nMaxFDs   = 28
+
+	// nMaxMessage is the largest message the wire format can describe: its
+	// size is a 16-bit field.
+	nMaxMessage = 1<<16 - 1
 )
 
 const waylandDebugEnv = "WAYLAND_DEBUG"
@@ -206,7 +210,7 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 
 	// The request owns fds from here on: the write buffer holds duplicates, so
 	// the originals are closed on every return path, including errors.
-	defer closeFDs(fds)
+	defer closeDistinctFDs(fds)
 
 	c.debugLogf(")")
 	c.debugFlush()
@@ -233,6 +237,8 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 	for _, fd := range fds {
 		fd, err := unix.FcntlInt(uintptr(fd), unix.F_DUPFD_CLOEXEC, 0)
 		if err != nil {
+			// The connection is done for; don't keep what is queued.
+			b.clear()
 			c.closeWithError(fmt.Errorf("dup: %v", err))
 			return
 		}
@@ -244,11 +250,13 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 
 func (c *Connection) run() {
 	var (
-		startBytes, endBytes int // Invariant: endBytes - startBytes <= nMaxBytes
+		startBytes, endBytes int // Invariant: endBytes < nMaxMessage after a slide
 		startFDs, endFDs     int // Invariant: endFDs - startFDs <= nMaxFDs
 
-		// Avoid ring buffer misery by using sliding windows and a bit more memory
-		bytes [nMaxBytes * 2]byte
+		// Avoid ring buffer misery by using sliding windows and a bit more
+		// memory. After a slide the window holds at most one incomplete
+		// message, so it has room for the largest one plus a full read.
+		bytes [nMaxMessage + nMaxBytes]byte
 		fds   [nMaxFDs * 2]int
 
 		control [128]byte
@@ -290,12 +298,12 @@ func (c *Connection) run() {
 		for endBytes-startBytes >= 8 {
 			bytes, fds := bytes[startBytes:endBytes], fds[startFDs:endFDs]
 
-			opAndSize := int(binary.NativeEndian.Uint32(bytes[4:8]))
-			op, size := uint16(opAndSize&0xffff), opAndSize>>16
+			opAndSize := binary.NativeEndian.Uint32(bytes[4:8])
+			op, size := uint16(opAndSize&0xffff), int(opAndSize>>16)
 
-			// A message is at least its 8-byte header and fits the read
-			// window; anything else would panic below or never complete.
-			if size < 8 || size > nMaxBytes {
+			// A message is at least its 8-byte header; a smaller size would
+			// panic below, or never advance at 0.
+			if size < 8 {
 				c.closeWithError(fmt.Errorf("invalid message size %d", size))
 				return
 			}
