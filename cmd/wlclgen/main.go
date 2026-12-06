@@ -246,7 +246,13 @@ func writeUnmarshalEvent(w *bytes.Buffer, iface *Interface) {
 		writeLnf(w, ``)
 
 		writeLnf(w, `conn := o.Conn()`)
-		for _, arg := range event.Args {
+		lastFD := -1
+		for i, arg := range event.Args {
+			if arg.Type == typeFD {
+				lastFD = i
+			}
+		}
+		for i, arg := range event.Args {
 			switch arg.Type {
 			case typeInt:
 				writef(w, `if %s, args, err = conn.UnmarshalInt(args)`, arg.ident)
@@ -276,7 +282,12 @@ func writeUnmarshalEvent(w *bytes.Buffer, iface *Interface) {
 						arg.ident, arg.ifaceIdent)
 				}
 			case typeFD:
-				writef(w, `if %s, fds, err = conn.UnmarshalFD(fds)`, arg.ident)
+				// The remaining fds after the last fd argument are unused.
+				rest := "fds"
+				if i == lastFD {
+					rest = "_"
+				}
+				writef(w, `if %s, %s, err = conn.UnmarshalFD(fds)`, arg.ident, rest)
 			default:
 				log.Fatalf("unknown argument type %q", arg.Type)
 				panic("unreachable")
