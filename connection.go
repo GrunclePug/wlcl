@@ -41,8 +41,10 @@ type Interfaces = func(name string) *raw.Interface
 // the WAYLAND_DEBUG environment variable is set accordingly.
 type DebugLoggerFunc = func(msg string)
 
-// Connect connects to a Wayland compositor by display name. If name is empty,
-// it's picked automatically.
+// Connect connects to a Wayland compositor by display name: a socket name in
+// XDG_RUNTIME_DIR, or an absolute path. If name is empty, WAYLAND_DISPLAY is
+// used, or wayland-0 when that is unset. As in libwayland, WAYLAND_SOCKET takes
+// precedence over both.
 func Connect(ctx context.Context, name string) (*Connection, error) {
 	if socket, ok := os.LookupEnv(waylandSocketEnv); ok {
 		fd, err := strconv.Atoi(socket)
@@ -53,9 +55,12 @@ func Connect(ctx context.Context, name string) (*Connection, error) {
 		return ConnectToFD(fd)
 	}
 
-	remoteDisplay, ok := os.LookupEnv(waylandDisplayEnv)
-	if !ok {
-		remoteDisplay = "wayland-0"
+	remoteDisplay := name
+	if remoteDisplay == "" {
+		var ok bool
+		if remoteDisplay, ok = os.LookupEnv(waylandDisplayEnv); !ok {
+			remoteDisplay = "wayland-0"
+		}
 	}
 
 	var socketPath string

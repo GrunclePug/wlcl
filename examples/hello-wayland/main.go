@@ -87,9 +87,7 @@ func (c *Client) createBuffer() proto.WlBuffer {
 
 	pool := c.WlShm.CreatePool(fd, size)
 	buffer := pool.CreateBuffer(0, width, height, stride, proto.WlShmFormatArgb8888)
-	pool.Destroy()
-
-	_ = unix.Close(fd)
+	pool.Destroy() // CreatePool took ownership of fd
 	copy(data, MagickImage)
 
 	return buffer
