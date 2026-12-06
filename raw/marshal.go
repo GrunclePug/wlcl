@@ -23,7 +23,24 @@ func (c *Connection) MarshalUint(args []byte, v uint32) []byte {
 // MarshalFixed marshals a fixed argument.
 func (c *Connection) MarshalFixed(args []byte, v float32) []byte {
 	c.debugLogArgf("%f", v)
-	return binary.NativeEndian.AppendUint32(args, uint32(math.Round(float64(v)*256)))
+	return binary.NativeEndian.AppendUint32(args, fixedBits(v))
+}
+
+// fixedBits converts v to the bits of a signed 24.8 wl_fixed. Converting a
+// negative float straight to uint32 is implementation-defined in Go (it gives
+// 0 on arm64), so it goes through int32, clamped to the int32 range. NaN
+// becomes 0.
+func fixedBits(v float32) uint32 {
+	f := math.Round(float64(v) * 256)
+	switch {
+	case math.IsNaN(f):
+		return 0
+	case f >= math.MaxInt32:
+		f = math.MaxInt32
+	case f <= math.MinInt32:
+		f = math.MinInt32
+	}
+	return uint32(int32(f))
 }
 
 // MarshalArray marshals an array argument.
