@@ -204,6 +204,10 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 
 	args, fds := fn()
 
+	// The request owns fds from here on: the write buffer holds duplicates, so
+	// the originals are closed on every return path, including errors.
+	defer closeFDs(fds)
+
 	c.debugLogf(")")
 	c.debugFlush()
 
@@ -226,13 +230,7 @@ func (c *Connection) SendRequest(o *Object, op uint16, fn func() (args []byte, f
 	binary.NativeEndian.PutUint32(bufBytes[4:8], uint32((len(args)+8)<<16)|uint32(op))
 	b.nBytes += 8 + copy(bufBytes[8:], args)
 
-	var i, fd int
-	defer func() {
-		// Don't leak In case fnctl fails
-		closeFDs(fds[i:])
-	}()
-
-	for i, fd = range fds {
+	for _, fd := range fds {
 		fd, err := unix.FcntlInt(uintptr(fd), unix.F_DUPFD_CLOEXEC, 0)
 		if err != nil {
 			c.closeWithError(fmt.Errorf("dup: %v", err))
@@ -294,6 +292,13 @@ func (c *Connection) run() {
 
 			opAndSize := int(binary.NativeEndian.Uint32(bytes[4:8]))
 			op, size := uint16(opAndSize&0xffff), opAndSize>>16
+
+			// A message is at least its 8-byte header and fits the read
+			// window; anything else would panic below or never complete.
+			if size < 8 || size > nMaxBytes {
+				c.closeWithError(fmt.Errorf("invalid message size %d", size))
+				return
+			}
 
 			if len(bytes) < size {
 				break
