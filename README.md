@@ -17,6 +17,7 @@ It carries these fixes on top of upstream:
   including on error paths.
 * **Message sizes**: an event header with a size below 8 bytes or beyond the
   read buffer closes the connection instead of panicking.
+* **Connect**: the display name passed in is used instead of being ignored.
 * **wlclgen**: generated event code no longer stores unused fds (staticcheck
   SA4006).
 
