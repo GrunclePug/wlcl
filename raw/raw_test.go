@@ -1,6 +1,7 @@
 package raw
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"math"
@@ -57,6 +58,46 @@ func TestMarshalFixedClamps(t *testing.T) {
 	for _, tt := range tests {
 		if got := binary.NativeEndian.Uint32(c.MarshalFixed(nil, tt.in)); got != tt.want {
 			t.Errorf("MarshalFixed(%v) = %#x, want %#x", tt.in, got, tt.want)
+		}
+	}
+}
+
+// TestUnmarshalCopies checks that arrays and strings don't change when the
+// buffer they were read from is overwritten.
+func TestUnmarshalCopies(t *testing.T) {
+	c := &Connection{}
+	for _, want := range []string{"", "a", "four", "seven b"} {
+		buf := c.MarshalArray(nil, []byte(want))
+		buf = c.MarshalString(buf, want)
+		buf = c.MarshalNullString(buf, NullString{String: want, Valid: true})
+
+		array, rest, err := c.UnmarshalArray(buf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		str, rest, err := c.UnmarshalString(rest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		null, rest, err := c.UnmarshalNullString(rest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := c.UnmarshalEnd(rest); err != nil {
+			t.Fatal(err)
+		}
+
+		for i := range buf {
+			buf[i] = 0xff
+		}
+		if !bytes.Equal(array, []byte(want)) {
+			t.Errorf("array is %q after the buffer changed, want %q", array, want)
+		}
+		if str != want {
+			t.Errorf("string is %q after the buffer changed, want %q", str, want)
+		}
+		if null.String != want {
+			t.Errorf("nullable string is %q after the buffer changed, want %q", null.String, want)
 		}
 	}
 }

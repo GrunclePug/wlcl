@@ -19,6 +19,8 @@ It carries these fixes on top of upstream:
 * **Message sizes**: an event header with a size below 8 bytes closes the
   connection instead of panicking, and events up to the protocol's 64 KiB
   limit arrive whole however they are split across reads.
+* **Event arrays**: a handler gets its own copy of an array, not a slice of the
+  read buffer that the next read overwrites.
 * **Connect**: the display name passed in is used instead of being ignored.
 * **wlclgen**: generated event code no longer stores unused fds (staticcheck
   SA4006).

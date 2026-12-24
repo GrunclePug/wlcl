@@ -1,6 +1,7 @@
 package raw
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -48,7 +49,8 @@ func (c *Connection) UnmarshalFixed(args []byte) (float32, []byte, error) {
 	return v, args[4:], nil
 }
 
-// UnmarshalArray unmarshals an array argument.
+// UnmarshalArray unmarshals an array argument. The array is a copy: args is
+// part of the read buffer, which the next read overwrites.
 func (c *Connection) UnmarshalArray(args []byte) ([]byte, []byte, error) {
 	if len(args) < 4 {
 		return nil, nil, errTooShort
@@ -61,7 +63,7 @@ func (c *Connection) UnmarshalArray(args []byte) ([]byte, []byte, error) {
 		return nil, nil, errTooShort
 	}
 
-	v := args[:size]
+	v := bytes.Clone(args[:size])
 	c.debugLogArgf("array%v", v)
 
 	return v, args[aligned:], nil
