@@ -7,7 +7,7 @@ that keeps the module path `hazelnut.eclair.cafe/wlcl`, so a project uses it
 through a `replace` directive:
 
 ```
-replace hazelnut.eclair.cafe/wlcl => github.com/grunclepug/wlcl v1.1.3
+replace hazelnut.eclair.cafe/wlcl => github.com/grunclepug/wlcl v1.1.4
 ```
 
 It carries these fixes on top of upstream:
